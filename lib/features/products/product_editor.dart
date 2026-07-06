@@ -7,6 +7,7 @@ import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/validators.dart';
 import '../../data/database/app_database.dart';
+import '../../data/repositories/product_repository.dart';
 import '../../shared/widgets/common.dart';
 
 /// Opens the full add/edit product dialog with image gallery management.
@@ -31,7 +32,7 @@ Future<void> showProductEditor(BuildContext context, WidgetRef ref,
 class _ProductEditor extends ConsumerStatefulWidget {
   const _ProductEditor({this.existing});
 
-  final dynamic existing; // ProductDetails?
+  final ProductDetails? existing;
 
   @override
   ConsumerState<_ProductEditor> createState() => _ProductEditorState();
@@ -62,6 +63,9 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
 
   Product? get _product => widget.existing?.product;
 
+  static String _trimZero(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
   @override
   void initState() {
     super.initState();
@@ -73,7 +77,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
     _videoLink = TextEditingController(text: p?.videoLink ?? '');
     _warranty = TextEditingController(text: p?.warranty ?? '');
     _sellingPrice = TextEditingController(
-        text: p == null ? '' : p.sellingPrice.toString());
+        text: p == null ? '' : _trimZero(p.sellingPrice));
     _categoryId = p?.categoryId;
     _existingImages =
         List<ProductImage>.from(widget.existing?.images ?? const []);
@@ -96,7 +100,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
       allowMultiple: true,
       dialogTitle: 'Select product images',
     );
-    if (result == null) return;
+    if (result == null || !mounted) return;
     setState(() {
       _newImagePaths.addAll(
           result.files.where((f) => f.path != null).map((f) => f.path!));
