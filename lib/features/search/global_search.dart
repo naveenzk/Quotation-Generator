@@ -8,7 +8,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/common.dart';
 import '../products/product_editor.dart';
-import '../quotations/quotation_shared.dart';
 
 /// One global search hit.
 class SearchHit {
@@ -58,7 +57,7 @@ final _resultsProvider = FutureProvider<List<SearchHit>>((ref) async {
         type: 'quotation',
         title: q.quotation.quotationNumber,
         subtitle:
-            '${q.customerName} · ${Formatters.date.format(q.quotation.quotationDate)} · ${quotationStatusLabel(q.quotation.status)}',
+            '${q.customerName} · ${Formatters.date.format(q.quotation.quotationDate)}',
         icon: Icons.description_outlined,
         entityId: q.quotation.id,
       )));
@@ -107,14 +106,15 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             child: TextField(
               autofocus: true,
               onChanged: (v) =>
                   ref.read(_queryProvider.notifier).state = v,
+              style: const TextStyle(fontSize: 13),
               decoration: const InputDecoration(
                 hintText: 'Search products, quotations…',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: Icon(Icons.search, size: 18),
               ),
             ),
           ),

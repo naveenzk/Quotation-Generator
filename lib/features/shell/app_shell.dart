@@ -36,21 +36,21 @@ class AppShell extends ConsumerWidget {
         children: [
           Container(
             color: AppTheme.surfaceGrey,
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Row(
               children: [
                 StoredImage(
                   path: logoPath,
-                  width: 120,
-                  height: 32,
+                  width: 130,
+                  height: 34,
                   fit: BoxFit.contain,
                   borderRadius: BorderRadius.circular(6),
                   fallbackIcon: Icons.business_outlined,
                 ),
-                const SizedBox(width: 24),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Wrap(
-                    spacing: 6,
+                    spacing: 4,
                     children: [
                       for (var i = 0; i < _destinations.length; i++)
                         _NavButton(
@@ -64,14 +64,16 @@ class AppShell extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 OutlinedButton.icon(
                   onPressed: () => showGlobalSearch(context),
-                  icon: const Icon(Icons.search, size: 18),
+                  icon: const Icon(Icons.search, size: 16),
                   label: const Text('Search…'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.textSecondary,
                     backgroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
                   ),
                 ),
               ],
@@ -104,23 +106,23 @@ class _NavButton extends StatelessWidget {
       color: selected
           ? AppTheme.accent.withValues(alpha: 0.12)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(7),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(7),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon,
-                  size: 18,
+                  size: 16,
                   color:
                       selected ? AppTheme.accent : AppTheme.textSecondary),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Text(label,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 12.5,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     color: selected ? AppTheme.accent : AppTheme.textPrimary,
                   )),

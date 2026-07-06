@@ -290,10 +290,23 @@ class PdfService {
   }
 
   /// Renders one description line with reference styling:
-  /// warranty lines red bold, size lines bold, video links blue underlined.
+  /// warranty lines red bold, size lines bold, video links a clickable
+  /// blue underlined "Video Link: Click Here".
   pw.Widget _descLine(String line) {
     final trimmed = line.trim();
     final lower = trimmed.toLowerCase();
+    if (lower.startsWith('video link:')) {
+      final url = trimmed.substring(trimmed.indexOf(':') + 1).trim();
+      final style = pw.TextStyle(
+          fontSize: _fontSize - 0.9,
+          fontWeight: pw.FontWeight.bold,
+          color: _blue,
+          decoration: pw.TextDecoration.underline);
+      return pw.UrlLink(
+        destination: url,
+        child: pw.Text('Video Link: Click Here', style: style),
+      );
+    }
     pw.TextStyle style = _regular;
     if (lower.startsWith('warranty')) {
       style = pw.TextStyle(
@@ -302,12 +315,6 @@ class PdfService {
           color: _red);
     } else if (lower.startsWith('size')) {
       style = _bold;
-    } else if (lower.startsWith('video link')) {
-      style = pw.TextStyle(
-          fontSize: _fontSize - 0.9,
-          fontWeight: pw.FontWeight.bold,
-          color: _blue,
-          decoration: pw.TextDecoration.underline);
     }
     return pw.Text(trimmed, style: style);
   }
@@ -421,13 +428,15 @@ class PdfService {
                   ),
                 ),
               ),
-              // Total — dash for optional items.
+              // Total — just the unit price for optional items.
               pw.SizedBox(
                 width: _wTotal,
                 child: pw.Padding(
                   padding: const pw.EdgeInsets.only(top: 11),
                   child: pw.Text(
-                    item.isOptional ? '-' : _amount.format(lineTotal),
+                    item.isOptional
+                        ? _amount.format(item.unitPrice)
+                        : _amount.format(lineTotal),
                     style: _regular,
                     textAlign: pw.TextAlign.right,
                   ),

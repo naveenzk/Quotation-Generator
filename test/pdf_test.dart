@@ -18,8 +18,6 @@ void main() {
       projectName: 'Seating',
       salesperson: 'Sales Team',
       quotationDate: DateTime(2026, 3, 9),
-      expiryDate: null,
-      status: QuotationStatus.draft,
       taxPercent: 25,
       deliveryCharges: 12000,
       notes: '',
@@ -101,7 +99,7 @@ void main() {
             'tension auto adjust.\n'
             'Seat slide function(adjustable seat depth)\n'
             'Gas lift: 100mm extended length, Class-3 gas lift\n'
-            'Video Link: Click Here\n'
+            'Video Link: https://youtu.be/example\n'
             'Warranty 5 Years\n'
             'Size: 630*565*1130-1230H',
       ),
@@ -124,11 +122,13 @@ void main() {
       items: withImages,
     );
 
-    // Reference math: 4 x 24,000 = 96,000; GST 25% = 24,000;
-    // delivery = 12,000; grand total = 132,000.
-    expect(details.subtotal, 96000);
-    expect(details.taxAmount, 24000);
-    expect(details.grandTotal, 132000);
+    // Reference math: 4 x 24,000 = 96,000, plus the two optional items
+    // (22,400 + 56,000) since optional items count toward the total;
+    // subtotal = 174,400; GST 25% = 43,600; delivery = 12,000;
+    // grand total = 230,000.
+    expect(details.subtotal, 174400);
+    expect(details.taxAmount, 43600);
+    expect(details.grandTotal, 230000);
     expect(quotation.serialNo, '0965-UJ');
 
     final logoFile = File('assets/seed/images/company_logo.png');

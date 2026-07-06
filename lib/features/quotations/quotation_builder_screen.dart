@@ -16,7 +16,6 @@ import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/quotation_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../shared/widgets/common.dart';
-import 'quotation_shared.dart';
 
 /// One editable line in the builder.
 class BuilderItem {
@@ -130,8 +129,6 @@ class _QuotationBuilderScreenState
   final _taxCtrl = TextEditingController(text: '0');
   final _deliveryCtrl = TextEditingController(text: '0');
   DateTime _date = DateTime.now();
-  DateTime? _expiryDate;
-  QuotationStatus _status = QuotationStatus.draft;
   final List<BuilderItem> _items = [];
 
   @override
@@ -176,8 +173,6 @@ class _QuotationBuilderScreenState
         _taxCtrl.text = _trimZero(q.taxPercent);
         _deliveryCtrl.text = _trimZero(q.deliveryCharges);
         _date = q.quotationDate;
-        _expiryDate = q.expiryDate;
-        _status = q.status;
         _items.addAll(details.items.map(BuilderItem.fromRow));
       } else {
         final prefix = await settings.get(SettingKeys.quotationPrefix,
@@ -232,8 +227,6 @@ class _QuotationBuilderScreenState
       projectName: _projectCtrl.text.trim(),
       salesperson: _salespersonCtrl.text.trim(),
       quotationDate: _date,
-      expiryDate: _expiryDate,
-      status: _status,
       taxPercent: _taxPercent,
       deliveryCharges: _delivery,
       notes: _notesCtrl.text.trim(),
@@ -289,8 +282,6 @@ class _QuotationBuilderScreenState
       projectName: Value(_projectCtrl.text.trim()),
       salesperson: Value(_salespersonCtrl.text.trim()),
       quotationDate: Value(_date),
-      expiryDate: Value(_expiryDate),
-      status: Value(_status),
       taxPercent: Value(_taxPercent),
       deliveryCharges: Value(_delivery),
       notes: Value(_notesCtrl.text.trim()),
@@ -349,16 +340,16 @@ class _QuotationBuilderScreenState
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+                padding: const EdgeInsets.fromLTRB(16, 10, 6, 4),
                 child: Row(
                   children: [
                     const Expanded(
                         child: Text('Quotation Preview',
                             style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 16))),
+                                fontSize: 15))),
                     IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(Icons.close, size: 20),
                         onPressed: () => Navigator.of(context).pop()),
                   ],
                 ),
@@ -480,15 +471,15 @@ class _QuotationBuilderScreenState
 
   Widget _toolbar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back),
+            icon: const Icon(Icons.arrow_back, size: 20),
             tooltip: 'Back to quotations',
             onPressed: () => context.go('/quotations'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,22 +489,22 @@ class _QuotationBuilderScreenState
                       ? 'New Quotation'
                       : 'Edit ${_numberCtrl.text}',
                   style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700),
+                      fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 Text(
                   '${_items.length} item(s)',
                   style: const TextStyle(
-                      fontSize: 12, color: AppTheme.textSecondary),
+                      fontSize: 11, color: AppTheme.textSecondary),
                 ),
               ],
             ),
           ),
           OutlinedButton.icon(
             onPressed: _items.isEmpty ? null : _preview,
-            icon: const Icon(Icons.visibility_outlined, size: 18),
+            icon: const Icon(Icons.visibility_outlined, size: 16),
             label: const Text('Preview'),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           PopupMenuButton<String>(
             tooltip: 'Export',
             enabled: _items.isNotEmpty,
@@ -539,27 +530,27 @@ class _QuotationBuilderScreenState
             child: IgnorePointer(
               child: OutlinedButton.icon(
                 onPressed: _items.isEmpty ? null : () {},
-                icon: const Icon(Icons.file_download_outlined, size: 18),
+                icon: const Icon(Icons.file_download_outlined, size: 16),
                 label: const Text('Export'),
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: _items.isEmpty ? null : _print,
-            icon: const Icon(Icons.print_outlined, size: 18),
+            icon: const Icon(Icons.print_outlined, size: 16),
             label: const Text('Print'),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           FilledButton.icon(
             onPressed: _saving ? null : () => _save(),
             icon: _saving
                 ? const SizedBox(
-                    width: 16,
-                    height: 16,
+                    width: 14,
+                    height: 14,
                     child: CircularProgressIndicator(
                         strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.save_outlined, size: 18),
+                : const Icon(Icons.save_outlined, size: 16),
             label: const Text('Save'),
           ),
         ],
@@ -582,23 +573,23 @@ class _QuotationBuilderScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
             child: TextField(
               onChanged: (v) =>
                   ref.read(_catalogSearchProvider.notifier).state = v,
               decoration: const InputDecoration(
                 hintText: 'Search catalog…',
-                prefixIcon: Icon(Icons.search, size: 20),
+                prefixIcon: Icon(Icons.search, size: 18),
                 isDense: true,
                 fillColor: Colors.white,
               ),
             ),
           ),
           SizedBox(
-            height: 40,
+            height: 36,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               children: [
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
@@ -636,12 +627,12 @@ class _QuotationBuilderScreenState
                       title: 'No products',
                       message: 'Adjust search or add furniture first.')
                   : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
                       itemCount: products.length,
                       itemBuilder: (context, i) {
                         final d = products[i];
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.only(bottom: 6),
                           child: Material(
                             color: Colors.white,
                             borderRadius:
@@ -656,12 +647,12 @@ class _QuotationBuilderScreenState
                                   children: [
                                     StoredImage(
                                       path: d.primaryImage,
-                                      width: 52,
-                                      height: 52,
+                                      width: 44,
+                                      height: 44,
                                       borderRadius:
                                           BorderRadius.circular(8),
                                     ),
-                                    const SizedBox(width: 10),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -679,7 +670,7 @@ class _QuotationBuilderScreenState
                                             '${d.product.productCode} · '
                                             '${Formatters.money(d.product.sellingPrice, symbol: currency)}',
                                             style: const TextStyle(
-                                                fontSize: 12,
+                                                fontSize: 11,
                                                 color: AppTheme
                                                     .textSecondary),
                                           ),
@@ -690,7 +681,8 @@ class _QuotationBuilderScreenState
                                       tooltip: 'Add to quotation',
                                       icon: const Icon(
                                           Icons.add_circle_outline,
-                                          color: AppTheme.accent),
+                                          color: AppTheme.accent,
+                                          size: 20),
                                       onPressed: () => _addProduct(d),
                                     ),
                                   ],
@@ -704,7 +696,7 @@ class _QuotationBuilderScreenState
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+            padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: Text('Tip: double-click a product to add it',
                 style: TextStyle(
                     fontSize: 11, color: AppTheme.textSecondary)),
@@ -721,12 +713,12 @@ class _QuotationBuilderScreenState
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             children: [
               _headerForm(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               _itemsTable(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               _notesAndTerms(),
             ],
           ),
@@ -740,7 +732,7 @@ class _QuotationBuilderScreenState
   Widget _headerForm() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             Row(
@@ -755,7 +747,7 @@ class _QuotationBuilderScreenState
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   flex: 2,
                   child: TextField(
@@ -767,7 +759,7 @@ class _QuotationBuilderScreenState
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -777,35 +769,9 @@ class _QuotationBuilderScreenState
                     onChanged: (d) => setState(() => _date = d),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _datePicker(
-                    label: 'Expiry Date',
-                    value: _expiryDate,
-                    optional: true,
-                    onChanged: (d) => setState(() => _expiryDate = d),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<QuotationStatus>(
-                    initialValue: _status,
-                    decoration:
-                        const InputDecoration(labelText: 'Status'),
-                    items: [
-                      for (final s in QuotationStatus.values)
-                        DropdownMenuItem(
-                            value: s,
-                            child:
-                                Text(quotationStatusLabel(s))),
-                    ],
-                    onChanged: (v) => setState(
-                        () => _status = v ?? QuotationStatus.draft),
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -816,7 +782,7 @@ class _QuotationBuilderScreenState
                         hintText: 'e.g. Seating'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
                     controller: _salespersonCtrl,
@@ -834,15 +800,14 @@ class _QuotationBuilderScreenState
 
   Widget _datePicker({
     required String label,
-    required DateTime? value,
+    required DateTime value,
     required ValueChanged<DateTime> onChanged,
-    bool optional = false,
   }) {
     return InkWell(
       onTap: () async {
         final picked = await showDatePicker(
           context: context,
-          initialDate: value ?? DateTime.now(),
+          initialDate: value,
           firstDate: DateTime(2000),
           lastDate: DateTime(2100),
         );
@@ -855,10 +820,8 @@ class _QuotationBuilderScreenState
           suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
         ),
         child: Text(
-          value == null
-              ? (optional ? '—' : '')
-              : Formatters.date.format(value),
-          style: const TextStyle(fontSize: 14),
+          Formatters.date.format(value),
+          style: const TextStyle(fontSize: 13),
         ),
       ),
     );
@@ -868,7 +831,7 @@ class _QuotationBuilderScreenState
     if (_items.isEmpty) {
       return const Card(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 48),
+          padding: EdgeInsets.symmetric(vertical: 36),
           child: EmptyState(
             icon: Icons.playlist_add,
             title: 'No items yet',
@@ -888,11 +851,11 @@ class _QuotationBuilderScreenState
           Container(
             color: AppTheme.surfaceGrey,
             padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: const Row(
               children: [
-                SizedBox(width: 30, child: Text('#', style: _th)),
-                SizedBox(width: 46),
+                SizedBox(width: 26, child: Text('#', style: _th)),
+                SizedBox(width: 40),
                 Expanded(flex: 3, child: Text('Item', style: _th)),
                 SizedBox(width: 70, child: Text('Qty', style: _th)),
                 SizedBox(
@@ -972,7 +935,7 @@ class _QuotationBuilderScreenState
                           const InputDecoration(labelText: 'Item Code'),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: catCtrl,
@@ -982,7 +945,7 @@ class _QuotationBuilderScreenState
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               TextField(
                 controller: ctrl,
                 decoration: const InputDecoration(
@@ -1015,7 +978,7 @@ class _QuotationBuilderScreenState
   Widget _notesAndTerms() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1027,7 +990,7 @@ class _QuotationBuilderScreenState
               ),
               maxLines: 6,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             TextField(
               controller: _notesCtrl,
               decoration:
@@ -1045,13 +1008,13 @@ class _QuotationBuilderScreenState
 
     Widget totalRow(String label, String value, {bool bold = false}) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.only(bottom: 3),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(label,
                 style: TextStyle(
-                    fontSize: bold ? 15 : 13,
+                    fontSize: bold ? 14 : 12,
                     fontWeight:
                         bold ? FontWeight.w700 : FontWeight.w400,
                     color: bold
@@ -1059,7 +1022,7 @@ class _QuotationBuilderScreenState
                         : AppTheme.textSecondary)),
             Text(value,
                 style: TextStyle(
-                    fontSize: bold ? 16 : 13,
+                    fontSize: bold ? 15 : 12,
                     fontWeight:
                         bold ? FontWeight.w700 : FontWeight.w500,
                     color:
@@ -1071,12 +1034,12 @@ class _QuotationBuilderScreenState
 
     return Container(
       color: AppTheme.cardGrey,
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           SizedBox(
-            width: 140,
+            width: 130,
             child: TextField(
               controller: _taxCtrl,
               decoration: const InputDecoration(
@@ -1084,9 +1047,9 @@ class _QuotationBuilderScreenState
               onChanged: (_) => setState(() {}),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           SizedBox(
-            width: 180,
+            width: 170,
             child: TextField(
               controller: _deliveryCtrl,
               decoration: const InputDecoration(
@@ -1096,7 +1059,7 @@ class _QuotationBuilderScreenState
           ),
           const Spacer(),
           SizedBox(
-            width: 300,
+            width: 270,
             child: Column(
               children: [
                 totalRow('Subtotal',
@@ -1105,7 +1068,7 @@ class _QuotationBuilderScreenState
                     Formatters.money(_taxAmount, symbol: currency)),
                 totalRow('Delivery & Installation',
                     Formatters.money(_delivery, symbol: currency)),
-                const Divider(height: 10),
+                const Divider(height: 8),
                 totalRow('Grand Total',
                     Formatters.money(_grandTotal, symbol: currency),
                     bold: true),
@@ -1173,20 +1136,20 @@ class _ItemRowState extends State<_ItemRow> {
   Widget build(BuildContext context) {
     final item = widget.item;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         children: [
           SizedBox(
-              width: 30,
+              width: 26,
               child: Text('${widget.index + 1}',
-                  style: const TextStyle(fontSize: 13))),
+                  style: const TextStyle(fontSize: 12))),
           StoredImage(
             path: item.imagePath,
-            width: 38,
-            height: 38,
+            width: 34,
+            height: 34,
             borderRadius: BorderRadius.circular(6),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Expanded(
             flex: 3,
             child: Column(
@@ -1225,7 +1188,7 @@ class _ItemRowState extends State<_ItemRow> {
           SizedBox(
             width: 70,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 6),
               child: TextField(
                 controller: _qty,
                 enabled: !item.isOptional,
@@ -1233,7 +1196,7 @@ class _ItemRowState extends State<_ItemRow> {
                 decoration: const InputDecoration(
                     isDense: true,
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 8)),
+                        EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
                 onChanged: (v) {
                   widget.item.quantity = double.tryParse(v) ?? 0;
                   widget.onChanged();
@@ -1244,14 +1207,14 @@ class _ItemRowState extends State<_ItemRow> {
           SizedBox(
             width: 90,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 6),
               child: TextField(
                 controller: _price,
                 textAlign: TextAlign.right,
                 decoration: const InputDecoration(
                     isDense: true,
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 8)),
+                        EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
                 onChanged: (v) {
                   widget.item.unitPrice = double.tryParse(v) ?? 0;
                   widget.onChanged();
@@ -1262,14 +1225,14 @@ class _ItemRowState extends State<_ItemRow> {
           SizedBox(
             width: 70,
             child: Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 6),
               child: TextField(
                 controller: _disc,
                 textAlign: TextAlign.right,
                 decoration: const InputDecoration(
                     isDense: true,
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 8)),
+                        EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
                 onChanged: (v) {
                   widget.item.discount =
                       (double.tryParse(v) ?? 0).clamp(0, 100);

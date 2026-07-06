@@ -4,8 +4,6 @@ import 'package:path_provider/path_provider.dart';
 
 import 'tables.dart';
 
-export 'tables.dart' show QuotationStatus;
-
 part 'app_database.g.dart';
 
 @DriftDatabase(tables: [
@@ -23,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -54,6 +52,12 @@ class AppDatabase extends _$AppDatabase {
               },
             ));
             await m.deleteTable('customers');
+          }
+          if (from < 4) {
+            await m.addColumn(products, products.videoLink);
+          }
+          if (from < 5) {
+            await m.alterTable(TableMigration(quotations));
           }
         },
         beforeOpen: (details) async {

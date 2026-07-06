@@ -44,7 +44,7 @@ class ProductsScreen extends ConsumerWidget {
           onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
           width: 260,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         DropdownMenu<int?>(
           width: 190,
           initialSelection: categoryFilter,
@@ -63,7 +63,7 @@ class ProductsScreen extends ConsumerWidget {
           onSelected: (v) =>
               ref.read(_categoryFilterProvider.notifier).state = v,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         PopupMenuButton<ProductSort>(
           tooltip: 'Sort',
           initialValue: sort,
@@ -88,7 +88,7 @@ class ProductsScreen extends ConsumerWidget {
             child: Icon(Icons.sort),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         FilledButton.icon(
           onPressed: () => showProductEditor(context, ref),
           icon: const Icon(Icons.add, size: 18),
@@ -115,10 +115,10 @@ class ProductsScreen extends ConsumerWidget {
           return GridView.builder(
             gridDelegate:
                 const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 270,
-              mainAxisExtent: 320,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
+              maxCrossAxisExtent: 220,
+              mainAxisExtent: 250,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
             ),
             itemCount: list.length,
             itemBuilder: (context, i) =>
@@ -150,39 +150,39 @@ class _ProductCard extends ConsumerWidget {
               children: [
                 StoredImage(
                   path: details.primaryImage,
-                  height: 170,
+                  height: 120,
                   width: double.infinity,
                   fit: BoxFit.cover,
                 ),
                 if (!p.isActive)
                   Positioned(
-                    top: 8,
-                    left: 8,
+                    top: 6,
+                    left: 6,
                     child: StatusChip(
                         label: 'Archived',
                         color: Colors.grey.shade700),
                   ),
                 if (details.images.length > 1)
                   Positioned(
-                    bottom: 8,
-                    right: 8,
+                    bottom: 6,
+                    right: 6,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.black54,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text('${details.images.length} photos',
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 11)),
+                              color: Colors.white, fontSize: 10)),
                     ),
                   ),
               ],
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -190,13 +190,13 @@ class _ProductCard extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14)),
+                            fontWeight: FontWeight.w700, fontSize: 13)),
                     const SizedBox(height: 2),
                     Text('${p.productCode}  ·  ${details.categoryName}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 11,
                             color: AppTheme.textSecondary)),
                     const Spacer(),
                     Row(
@@ -207,7 +207,7 @@ class _ProductCard extends ConsumerWidget {
                                 symbol: currency),
                             style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 15,
+                                fontSize: 13,
                                 color: AppTheme.accent),
                           ),
                         ),

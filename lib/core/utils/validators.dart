@@ -17,6 +17,17 @@ abstract final class Validators {
     return null;
   }
 
+  static String? url(String? value, {bool optional = true}) {
+    if (value == null || value.trim().isEmpty) {
+      return optional ? null : 'Link is required';
+    }
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null || !uri.isAbsolute || !uri.hasAuthority) {
+      return 'Enter a valid link (e.g. https://...)';
+    }
+    return null;
+  }
+
   static String? phone(String? value, {bool optional = true}) {
     if (value == null || value.trim().isEmpty) {
       return optional ? null : 'Phone is required';

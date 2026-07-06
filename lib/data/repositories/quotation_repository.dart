@@ -92,7 +92,6 @@ class QuotationRepository {
 
   Stream<List<QuotationSummary>> watchAll({
     String search = '',
-    QuotationStatus? status,
   }) {
     final query = _db.select(_db.quotations)
       ..orderBy([(q) => OrderingTerm.desc(q.quotationDate)]);
@@ -103,9 +102,6 @@ class QuotationRepository {
           q.quotationNumber.like(s) |
           q.projectName.like(s) |
           q.customerName.like(s));
-    }
-    if (status != null) {
-      query.where((q) => q.status.equalsValue(status));
     }
 
     return query.watch().asyncMap((rows) async {
@@ -183,15 +179,6 @@ class QuotationRepository {
         });
       });
 
-  Future<Result<void>> updateStatus(int id, QuotationStatus status) =>
-      guard(() async {
-        await (_db.update(_db.quotations)..where((q) => q.id.equals(id)))
-            .write(QuotationsCompanion(
-          status: Value(status),
-          modifiedAt: Value(DateTime.now()),
-        ));
-      });
-
   Future<Result<void>> delete(int id) => guard(() async {
         await _db.transaction(() async {
           await (_db.delete(_db.quotationItems)
@@ -219,8 +206,6 @@ class QuotationRepository {
                     projectName: Value(q.projectName),
                     salesperson: Value(q.salesperson),
                     quotationDate: Value(DateTime.now()),
-                    expiryDate: Value(q.expiryDate),
-                    status: Value(QuotationStatus.draft),
                     taxPercent: Value(q.taxPercent),
                     deliveryCharges: Value(q.deliveryCharges),
                     notes: Value(q.notes),

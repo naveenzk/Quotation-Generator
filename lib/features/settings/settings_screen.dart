@@ -170,20 +170,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       StoredImage(
                         path: _logoPath,
-                        width: 160,
-                        height: 60,
+                        width: 130,
+                        height: 48,
                         fit: BoxFit.contain,
                         borderRadius: BorderRadius.circular(8),
                         fallbackIcon: Icons.business_outlined,
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       OutlinedButton(
                         onPressed: _pickLogo,
                         child: const Text('Change Logo'),
                       ),
                     ],
                   ),
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       children: [
@@ -194,13 +194,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           _field(_phone, 'Phone',
                               validator: Validators.phone),
                         ]),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         _row([
                           _field(_email, 'Email',
                               validator: Validators.email),
                           _field(_website, 'Website'),
                         ]),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         _row([
                           _field(_ntn, 'NTN'),
                           _field(_strn, 'STRN'),
@@ -216,12 +216,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _field(_hoLabel, 'Head Office Label'),
                 _field(_brLabel, 'Branch Office Label'),
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _row([
                 _field(_hoAddress, 'Head Office Address', maxLines: 3),
                 _field(_brAddress, 'Branch Office Address', maxLines: 3),
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _row([
                 _field(_hoTel, 'Head Office Tel'),
                 _field(_brTel, 'Branch Office Tel'),
@@ -240,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         Validators.required(v, 'Prefix')),
                 _field(_salesperson, 'Default Sales Person'),
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               _field(_terms, 'Default Terms & Conditions', maxLines: 8),
             ]),
             _section('Backup & Restore', [
@@ -255,17 +255,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _section(String title, List<Widget> children) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 15)),
-              const SizedBox(height: 16),
+                      fontWeight: FontWeight.w700, fontSize: 13.5)),
+              const SizedBox(height: 10),
               ...children,
             ],
           ),
@@ -278,7 +278,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: 12),
+            if (i > 0) const SizedBox(width: 10),
             Expanded(child: children[i]),
           ],
         ],
@@ -349,10 +349,10 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             FilledButton.icon(
               onPressed: _busy ? null : () => _run(_createBackup),

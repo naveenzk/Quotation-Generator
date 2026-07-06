@@ -443,6 +443,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _videoLinkMeta = const VerificationMeta(
+    'videoLink',
+  );
+  @override
+  late final GeneratedColumn<String> videoLink = GeneratedColumn<String>(
+    'video_link',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _costPriceMeta = const VerificationMeta(
     'costPrice',
   );
@@ -553,6 +565,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     dimensions,
     unit,
     warranty,
+    videoLink,
     costPrice,
     sellingPrice,
     discount,
@@ -647,6 +660,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       context.handle(
         _warrantyMeta,
         warranty.isAcceptableOrUnknown(data['warranty']!, _warrantyMeta),
+      );
+    }
+    if (data.containsKey('video_link')) {
+      context.handle(
+        _videoLinkMeta,
+        videoLink.isAcceptableOrUnknown(data['video_link']!, _videoLinkMeta),
       );
     }
     if (data.containsKey('cost_price')) {
@@ -753,6 +772,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}warranty'],
       )!,
+      videoLink: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_link'],
+      )!,
       costPrice: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}cost_price'],
@@ -806,6 +829,7 @@ class Product extends DataClass implements Insertable<Product> {
   final String dimensions;
   final String unit;
   final String warranty;
+  final String videoLink;
   final double costPrice;
   final double sellingPrice;
   final double discount;
@@ -826,6 +850,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.dimensions,
     required this.unit,
     required this.warranty,
+    required this.videoLink,
     required this.costPrice,
     required this.sellingPrice,
     required this.discount,
@@ -849,6 +874,7 @@ class Product extends DataClass implements Insertable<Product> {
     map['dimensions'] = Variable<String>(dimensions);
     map['unit'] = Variable<String>(unit);
     map['warranty'] = Variable<String>(warranty);
+    map['video_link'] = Variable<String>(videoLink);
     map['cost_price'] = Variable<double>(costPrice);
     map['selling_price'] = Variable<double>(sellingPrice);
     map['discount'] = Variable<double>(discount);
@@ -873,6 +899,7 @@ class Product extends DataClass implements Insertable<Product> {
       dimensions: Value(dimensions),
       unit: Value(unit),
       warranty: Value(warranty),
+      videoLink: Value(videoLink),
       costPrice: Value(costPrice),
       sellingPrice: Value(sellingPrice),
       discount: Value(discount),
@@ -901,6 +928,7 @@ class Product extends DataClass implements Insertable<Product> {
       dimensions: serializer.fromJson<String>(json['dimensions']),
       unit: serializer.fromJson<String>(json['unit']),
       warranty: serializer.fromJson<String>(json['warranty']),
+      videoLink: serializer.fromJson<String>(json['videoLink']),
       costPrice: serializer.fromJson<double>(json['costPrice']),
       sellingPrice: serializer.fromJson<double>(json['sellingPrice']),
       discount: serializer.fromJson<double>(json['discount']),
@@ -926,6 +954,7 @@ class Product extends DataClass implements Insertable<Product> {
       'dimensions': serializer.toJson<String>(dimensions),
       'unit': serializer.toJson<String>(unit),
       'warranty': serializer.toJson<String>(warranty),
+      'videoLink': serializer.toJson<String>(videoLink),
       'costPrice': serializer.toJson<double>(costPrice),
       'sellingPrice': serializer.toJson<double>(sellingPrice),
       'discount': serializer.toJson<double>(discount),
@@ -949,6 +978,7 @@ class Product extends DataClass implements Insertable<Product> {
     String? dimensions,
     String? unit,
     String? warranty,
+    String? videoLink,
     double? costPrice,
     double? sellingPrice,
     double? discount,
@@ -969,6 +999,7 @@ class Product extends DataClass implements Insertable<Product> {
     dimensions: dimensions ?? this.dimensions,
     unit: unit ?? this.unit,
     warranty: warranty ?? this.warranty,
+    videoLink: videoLink ?? this.videoLink,
     costPrice: costPrice ?? this.costPrice,
     sellingPrice: sellingPrice ?? this.sellingPrice,
     discount: discount ?? this.discount,
@@ -999,6 +1030,7 @@ class Product extends DataClass implements Insertable<Product> {
           : this.dimensions,
       unit: data.unit.present ? data.unit.value : this.unit,
       warranty: data.warranty.present ? data.warranty.value : this.warranty,
+      videoLink: data.videoLink.present ? data.videoLink.value : this.videoLink,
       costPrice: data.costPrice.present ? data.costPrice.value : this.costPrice,
       sellingPrice: data.sellingPrice.present
           ? data.sellingPrice.value
@@ -1028,6 +1060,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('dimensions: $dimensions, ')
           ..write('unit: $unit, ')
           ..write('warranty: $warranty, ')
+          ..write('videoLink: $videoLink, ')
           ..write('costPrice: $costPrice, ')
           ..write('sellingPrice: $sellingPrice, ')
           ..write('discount: $discount, ')
@@ -1053,6 +1086,7 @@ class Product extends DataClass implements Insertable<Product> {
     dimensions,
     unit,
     warranty,
+    videoLink,
     costPrice,
     sellingPrice,
     discount,
@@ -1077,6 +1111,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.dimensions == this.dimensions &&
           other.unit == this.unit &&
           other.warranty == this.warranty &&
+          other.videoLink == this.videoLink &&
           other.costPrice == this.costPrice &&
           other.sellingPrice == this.sellingPrice &&
           other.discount == this.discount &&
@@ -1099,6 +1134,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String> dimensions;
   final Value<String> unit;
   final Value<String> warranty;
+  final Value<String> videoLink;
   final Value<double> costPrice;
   final Value<double> sellingPrice;
   final Value<double> discount;
@@ -1119,6 +1155,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.dimensions = const Value.absent(),
     this.unit = const Value.absent(),
     this.warranty = const Value.absent(),
+    this.videoLink = const Value.absent(),
     this.costPrice = const Value.absent(),
     this.sellingPrice = const Value.absent(),
     this.discount = const Value.absent(),
@@ -1140,6 +1177,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.dimensions = const Value.absent(),
     this.unit = const Value.absent(),
     this.warranty = const Value.absent(),
+    this.videoLink = const Value.absent(),
     this.costPrice = const Value.absent(),
     this.sellingPrice = const Value.absent(),
     this.discount = const Value.absent(),
@@ -1163,6 +1201,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<String>? dimensions,
     Expression<String>? unit,
     Expression<String>? warranty,
+    Expression<String>? videoLink,
     Expression<double>? costPrice,
     Expression<double>? sellingPrice,
     Expression<double>? discount,
@@ -1184,6 +1223,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (dimensions != null) 'dimensions': dimensions,
       if (unit != null) 'unit': unit,
       if (warranty != null) 'warranty': warranty,
+      if (videoLink != null) 'video_link': videoLink,
       if (costPrice != null) 'cost_price': costPrice,
       if (sellingPrice != null) 'selling_price': sellingPrice,
       if (discount != null) 'discount': discount,
@@ -1207,6 +1247,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<String>? dimensions,
     Value<String>? unit,
     Value<String>? warranty,
+    Value<String>? videoLink,
     Value<double>? costPrice,
     Value<double>? sellingPrice,
     Value<double>? discount,
@@ -1228,6 +1269,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       dimensions: dimensions ?? this.dimensions,
       unit: unit ?? this.unit,
       warranty: warranty ?? this.warranty,
+      videoLink: videoLink ?? this.videoLink,
       costPrice: costPrice ?? this.costPrice,
       sellingPrice: sellingPrice ?? this.sellingPrice,
       discount: discount ?? this.discount,
@@ -1275,6 +1317,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (warranty.present) {
       map['warranty'] = Variable<String>(warranty.value);
     }
+    if (videoLink.present) {
+      map['video_link'] = Variable<String>(videoLink.value);
+    }
     if (costPrice.present) {
       map['cost_price'] = Variable<double>(costPrice.value);
     }
@@ -1316,6 +1361,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('dimensions: $dimensions, ')
           ..write('unit: $unit, ')
           ..write('warranty: $warranty, ')
+          ..write('videoLink: $videoLink, ')
           ..write('costPrice: $costPrice, ')
           ..write('sellingPrice: $sellingPrice, ')
           ..write('discount: $discount, ')
@@ -4480,6 +4526,7 @@ typedef $$ProductsTableCreateCompanionBuilder =
       Value<String> dimensions,
       Value<String> unit,
       Value<String> warranty,
+      Value<String> videoLink,
       Value<double> costPrice,
       Value<double> sellingPrice,
       Value<double> discount,
@@ -4502,6 +4549,7 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<String> dimensions,
       Value<String> unit,
       Value<String> warranty,
+      Value<String> videoLink,
       Value<double> costPrice,
       Value<double> sellingPrice,
       Value<double> discount,
@@ -4573,6 +4621,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get warranty => $composableBuilder(
     column: $table.warranty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoLink => $composableBuilder(
+    column: $table.videoLink,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4681,6 +4734,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get videoLink => $composableBuilder(
+    column: $table.videoLink,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get costPrice => $composableBuilder(
     column: $table.costPrice,
     builder: (column) => ColumnOrderings(column),
@@ -4772,6 +4830,9 @@ class $$ProductsTableAnnotationComposer
   GeneratedColumn<String> get warranty =>
       $composableBuilder(column: $table.warranty, builder: (column) => column);
 
+  GeneratedColumn<String> get videoLink =>
+      $composableBuilder(column: $table.videoLink, builder: (column) => column);
+
   GeneratedColumn<double> get costPrice =>
       $composableBuilder(column: $table.costPrice, builder: (column) => column);
 
@@ -4840,6 +4901,7 @@ class $$ProductsTableTableManager
                 Value<String> dimensions = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 Value<String> warranty = const Value.absent(),
+                Value<String> videoLink = const Value.absent(),
                 Value<double> costPrice = const Value.absent(),
                 Value<double> sellingPrice = const Value.absent(),
                 Value<double> discount = const Value.absent(),
@@ -4860,6 +4922,7 @@ class $$ProductsTableTableManager
                 dimensions: dimensions,
                 unit: unit,
                 warranty: warranty,
+                videoLink: videoLink,
                 costPrice: costPrice,
                 sellingPrice: sellingPrice,
                 discount: discount,
@@ -4882,6 +4945,7 @@ class $$ProductsTableTableManager
                 Value<String> dimensions = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 Value<String> warranty = const Value.absent(),
+                Value<String> videoLink = const Value.absent(),
                 Value<double> costPrice = const Value.absent(),
                 Value<double> sellingPrice = const Value.absent(),
                 Value<double> discount = const Value.absent(),
@@ -4902,6 +4966,7 @@ class $$ProductsTableTableManager
                 dimensions: dimensions,
                 unit: unit,
                 warranty: warranty,
+                videoLink: videoLink,
                 costPrice: costPrice,
                 sellingPrice: sellingPrice,
                 discount: discount,

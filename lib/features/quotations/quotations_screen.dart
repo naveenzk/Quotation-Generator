@@ -11,16 +11,13 @@ import '../../data/database/app_database.dart';
 import '../../data/repositories/quotation_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../shared/widgets/common.dart';
-import 'quotation_shared.dart';
 
 final _searchProvider = StateProvider<String>((ref) => '');
-final _statusFilterProvider = StateProvider<QuotationStatus?>((ref) => null);
 
 final quotationsStreamProvider =
     StreamProvider<List<QuotationSummary>>((ref) {
   return ref.watch(quotationRepositoryProvider).watchAll(
         search: ref.watch(_searchProvider),
-        status: ref.watch(_statusFilterProvider),
       );
 });
 
@@ -30,7 +27,6 @@ class QuotationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final quotations = ref.watch(quotationsStreamProvider);
-    final statusFilter = ref.watch(_statusFilterProvider);
     final currency = ref.watch(currencyProvider);
 
     return PageScaffold(
@@ -42,27 +38,7 @@ class QuotationsScreen extends ConsumerWidget {
           onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
           width: 260,
         ),
-        const SizedBox(width: 12),
-        DropdownMenu<QuotationStatus?>(
-          width: 160,
-          initialSelection: statusFilter,
-          hintText: 'All statuses',
-          requestFocusOnTap: false,
-          inputDecorationTheme: const InputDecorationTheme(
-            isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 12),
-          ),
-          dropdownMenuEntries: [
-            const DropdownMenuEntry<QuotationStatus?>(
-                value: null, label: 'All statuses'),
-            for (final s in QuotationStatus.values)
-              DropdownMenuEntry<QuotationStatus?>(
-                  value: s, label: quotationStatusLabel(s)),
-          ],
-          onSelected: (v) =>
-              ref.read(_statusFilterProvider.notifier).state = v,
-        ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         FilledButton.icon(
           onPressed: () => context.go('/quotations/new'),
           icon: const Icon(Icons.add, size: 18),
@@ -110,24 +86,22 @@ class _QuotationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final q = summary.quotation;
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       onTap: () => context.go('/quotations/${q.id}'),
       leading: Container(
-        width: 44,
-        height: 44,
+        width: 36,
+        height: 36,
         decoration: BoxDecoration(
           color: AppTheme.accent.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: const Icon(Icons.description_outlined,
-            color: AppTheme.accent, size: 22),
+            color: AppTheme.accent, size: 18),
       ),
       title: Row(
         children: [
           Text(q.quotationNumber,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(width: 10),
-          quotationStatusChip(q.status),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
         ],
       ),
       subtitle: Text(
@@ -136,6 +110,7 @@ class _QuotationTile extends ConsumerWidget {
         ' · ${summary.itemCount} item(s)',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 12),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -144,10 +119,10 @@ class _QuotationTile extends ConsumerWidget {
             Formatters.money(summary.total, symbol: currency),
             style: const TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 14,
+                fontSize: 13,
                 color: AppTheme.accent),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           PopupMenuButton<String>(
             tooltip: 'Actions',
             onSelected: (action) => _handleAction(context, ref, action),
@@ -157,13 +132,6 @@ class _QuotationTile extends ConsumerWidget {
                   value: 'duplicate', child: Text('Duplicate')),
               const PopupMenuItem(
                   value: 'excel', child: Text('Export Excel')),
-              const PopupMenuDivider(),
-              for (final s in QuotationStatus.values)
-                if (s != q.status)
-                  PopupMenuItem(
-                      value: 'status:${s.name}',
-                      child:
-                          Text('Mark as ${quotationStatusLabel(s)}')),
               const PopupMenuDivider(),
               const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
@@ -220,18 +188,6 @@ class _QuotationTile extends ConsumerWidget {
           showSuccess(context, 'Duplicated as $newNumber');
           context.go('/quotations/$id');
         },
-        failure: (msg, [_]) => showError(context, msg),
-      );
-      return;
-    }
-    if (action.startsWith('status:')) {
-      final status = QuotationStatus.values
-          .firstWhere((s) => s.name == action.substring(7));
-      final result = await repo.updateStatus(q.id, status);
-      if (!context.mounted) return;
-      result.when(
-        success: (_) => showSuccess(
-            context, 'Marked as ${quotationStatusLabel(status)}'),
         failure: (msg, [_]) => showError(context, msg),
       );
       return;

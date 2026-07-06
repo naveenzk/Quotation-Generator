@@ -36,7 +36,7 @@ class CategoriesScreen extends ConsumerWidget {
           hint: 'Search categories…',
           onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         FilledButton.icon(
           onPressed: () => _showEditor(context, ref),
           icon: const Icon(Icons.add, size: 18),
@@ -180,30 +180,33 @@ class _CategoryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(_categoryCountsProvider(category.id));
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      leading: const Icon(Icons.category_outlined),
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: const Icon(Icons.category_outlined, size: 20),
       title: Text(category.name,
-          style: const TextStyle(fontWeight: FontWeight.w600)),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
       subtitle: category.description.isEmpty
           ? null
           : Text(category.description,
-              maxLines: 1, overflow: TextOverflow.ellipsis),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Chip(
             label: Text('${count.value ?? '…'} products',
-                style: const TextStyle(fontSize: 12)),
+                style: const TextStyle(fontSize: 11)),
             visualDensity: VisualDensity.compact,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
           IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 20),
+            icon: const Icon(Icons.edit_outlined, size: 18),
             tooltip: 'Edit',
             onPressed: onEdit,
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline, size: 20),
+            icon: const Icon(Icons.delete_outline, size: 18),
             tooltip: 'Delete',
             onPressed: onDelete,
           ),

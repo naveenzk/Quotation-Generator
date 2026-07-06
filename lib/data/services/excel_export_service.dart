@@ -1,22 +1,29 @@
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 
 import '../../core/utils/result.dart';
 import '../database/app_database.dart';
 import '../repositories/quotation_repository.dart';
 
-/// Exports a quotation to an .xlsx workbook shaped like the company's
-/// original Excel quotation format (meta block, item rows with
-/// specification lines, totals with gold grand-total row, disclaimer,
-/// signatures and office footer).
+/// Exports a quotation to an .xlsx workbook laid out exactly like
+/// [PdfService]'s printed quotation — same column structure, item photos,
+/// company logo, gold grand-total row, disclaimer, signatures and office
+/// footer — so the Excel and PDF outputs are visually equivalent.
 class ExcelExportService {
-  static final _gold = ExcelColor.fromHexString('#FFC000');
-  static final _red = ExcelColor.fromHexString('#FF0000');
-  static final _blue = ExcelColor.fromHexString('#0000FF');
-
   final _dateFormat = DateFormat('EEEE, MMMM d, yyyy');
+  static const _numFmt = '#,##0';
+
+  // Columns: 1 S.No | 2 Photo | 3 Description | 4 Qty | 5 Unit price | 6 Total
+  static const _cSno = 1;
+  static const _cPhoto = 2;
+  static const _cDesc = 3;
+  static const _cQty = 4;
+  static const _cPrice = 5;
+  static const _cTotal = 6;
+  static const _cLogo = 7;
 
   Future<Result<String>> exportQuotation({
     required QuotationDetails details,
@@ -24,76 +31,115 @@ class ExcelExportService {
     required String targetPath,
   }) =>
       guard(() async {
-        final excel = Excel.createExcel();
-        final sheet = excel[details.quotation.quotationNumber];
-        excel.setDefaultSheet(details.quotation.quotationNumber);
-        excel.delete('Sheet1');
+        final workbook = xlsio.Workbook();
+        final sheet = workbook.worksheets[0];
+        sheet.name = _safeSheetName(details.quotation.quotationNumber);
 
-        // Column widths approximating the reference layout.
-        sheet.setColumnWidth(0, 8); // S. No.
-        sheet.setColumnWidth(1, 22); // Item Code
-        sheet.setColumnWidth(2, 52); // Description
-        sheet.setColumnWidth(3, 7); // Qty
-        sheet.setColumnWidth(4, 13); // Unit price
-        sheet.setColumnWidth(5, 13); // Total
+        sheet.getRangeByIndex(1, _cSno).columnWidth = 6;
+        sheet.getRangeByIndex(1, _cPhoto).columnWidth = 14;
+        sheet.getRangeByIndex(1, _cDesc).columnWidth = 52;
+        sheet.getRangeByIndex(1, _cQty).columnWidth = 7;
+        sheet.getRangeByIndex(1, _cPrice).columnWidth = 13;
+        sheet.getRangeByIndex(1, _cTotal).columnWidth = 13;
+        sheet.getRangeByIndex(1, _cLogo).columnWidth = 20;
 
-        final bold = CellStyle(bold: true);
-        final boldRight =
-            CellStyle(bold: true, horizontalAlign: HorizontalAlign.Right);
-        final right = CellStyle(horizontalAlign: HorizontalAlign.Right);
-        final redBold = CellStyle(bold: true, fontColorHex: _red);
-        final blueBold = CellStyle(
-            bold: true, fontColorHex: _blue, underline: Underline.Single);
-        final goldBold = CellStyle(
-            bold: true,
-            backgroundColorHex: _gold,
-            horizontalAlign: HorizontalAlign.Right);
+        final bold = xlsio.CellStyle(workbook)..bold = true;
+        final boldRight = xlsio.CellStyle(workbook)
+          ..bold = true
+          ..hAlign = xlsio.HAlignType.right;
+        final right = xlsio.CellStyle(workbook)
+          ..hAlign = xlsio.HAlignType.right;
+        final rightNum = xlsio.CellStyle(workbook)
+          ..hAlign = xlsio.HAlignType.right
+          ..numberFormat = _numFmt;
+        final centerNum = xlsio.CellStyle(workbook)
+          ..hAlign = xlsio.HAlignType.center
+          ..numberFormat = '#,##0.##';
+        final redBold = xlsio.CellStyle(workbook)
+          ..bold = true
+          ..fontColor = '#FF0000';
+        final blueBold = xlsio.CellStyle(workbook)
+          ..bold = true
+          ..fontColor = '#0000FF'
+          ..underline = true;
+        final goldBoldRight = xlsio.CellStyle(workbook)
+          ..bold = true
+          ..backColor = '#FFC000'
+          ..hAlign = xlsio.HAlignType.right;
+        final goldBoldRightNum = xlsio.CellStyle(workbook)
+          ..bold = true
+          ..backColor = '#FFC000'
+          ..hAlign = xlsio.HAlignType.right
+          ..numberFormat = _numFmt;
+        final headerRule = xlsio.CellStyle(workbook)..bold = true;
+        headerRule.borders.top.lineStyle = xlsio.LineStyle.thin;
+        headerRule.borders.bottom.lineStyle = xlsio.LineStyle.thin;
+        final rowRule = xlsio.CellStyle(workbook);
+        rowRule.borders.bottom.lineStyle = xlsio.LineStyle.thin;
 
-        var r = 0;
+        var r = 1;
 
-        void put(int row, int col, dynamic value, [CellStyle? style]) {
-          final cell = sheet.cell(
-              CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row));
+        void put(int row, int col, dynamic value, [xlsio.CellStyle? style]) {
+          final range = sheet.getRangeByIndex(row, col);
           if (value is num) {
-            cell.value = DoubleCellValue(value.toDouble());
+            range.setNumber(value.toDouble());
           } else {
-            cell.value = TextCellValue(value.toString());
+            range.setText(value.toString());
           }
-          if (style != null) cell.cellStyle = style;
+          if (style != null) range.cellStyle = style;
+        }
+
+        void putHyperlink(int row, int col, String display, String url,
+            xlsio.CellStyle style) {
+          final range = sheet.getRangeByIndex(row, col);
+          range.setText(display);
+          range.cellStyle = style;
+          sheet.hyperlinks.add(range, xlsio.HyperlinkType.url, url, display);
         }
 
         // ---- Header meta block ----
         final q = details.quotation;
-        put(r, 1, 'Quotation Ref. No.', right);
-        put(r, 2, q.quotationNumber, bold);
+        put(r, _cPhoto, 'Quotation Ref. No.', right);
+        put(r, _cDesc, q.quotationNumber, bold);
         r++;
-        put(r, 1, 'Project Serial No.', right);
-        put(r, 2, q.serialNo, bold);
+        put(r, _cPhoto, 'Project Serial No.', right);
+        put(r, _cDesc, q.serialNo, bold);
         r++;
-        put(r, 1, 'Date:', right);
-        put(r, 2, _dateFormat.format(q.quotationDate), bold);
+        put(r, _cPhoto, 'Date:', right);
+        put(r, _cDesc, _dateFormat.format(q.quotationDate), bold);
         r++;
-        put(r, 1, 'Client Name:', right);
-        put(r, 2, q.customerName, bold);
+        put(r, _cPhoto, 'Client Name:', right);
+        put(r, _cDesc, q.customerName, bold);
         r++;
-        put(r, 1, 'Project Name:', right);
-        put(r, 2, q.projectName, bold);
-        put(r, 4, 'NTN:', bold);
-        put(r, 5, company.ntn, bold);
+        put(r, _cPhoto, 'Project Name:', right);
+        put(r, _cDesc, q.projectName, bold);
+        put(r, _cPrice, 'NTN:', bold);
+        put(r, _cTotal, company.ntn, bold);
         r++;
-        put(r, 1, 'Sales Person:', right);
-        put(r, 2, q.salesperson, bold);
-        put(r, 4, 'STRN:', bold);
-        put(r, 5, company.strn, bold);
+        put(r, _cPhoto, 'Sales Person:', right);
+        put(r, _cDesc, q.salesperson, bold);
+        put(r, _cPrice, 'STRN:', bold);
+        put(r, _cTotal, company.strn, bold);
+        r++;
+
+        final logoBytes = await _loadImage(company.logoPath);
+        if (logoBytes != null) {
+          final pic = sheet.pictures.addStream(1, _cLogo, logoBytes);
+          pic.width = 150;
+          pic.height = 46;
+        } else {
+          put(1, _cLogo, company.name, bold);
+        }
+
         r += 2;
 
         // ---- Items table ----
-        put(r, 0, 'S. No.', bold);
-        put(r, 1, 'Item Code', bold);
-        put(r, 2, 'Description', bold);
-        put(r, 3, 'Qty', bold);
-        put(r, 4, 'Unit price', bold);
-        put(r, 5, 'Total', bold);
+        put(r, _cSno, 'S. No.', headerRule);
+        put(r, _cPhoto, 'Item Code', headerRule);
+        put(r, _cDesc, 'Description', headerRule);
+        put(r, _cQty, 'Qty', headerRule);
+        put(r, _cPrice, 'Unit price', headerRule);
+        put(r, _cTotal, 'Total', headerRule);
         r++;
 
         var sno = 1;
@@ -101,109 +147,141 @@ class ExcelExportService {
           final lineTotal =
               item.quantity * item.unitPrice * (1 - item.discount / 100);
 
-          if (item.category.isNotEmpty) {
-            put(r, 2, item.category, bold);
+          if (item.isOptional) {
+            put(r, _cSno, 'OPTION', redBold);
             r++;
           }
-          put(r, 0, sno);
-          if (item.isOptional) put(r, 1, 'OPTION', redBold);
-          put(r, 2, item.itemCode, bold);
+          if (item.category.isNotEmpty) {
+            put(r, _cDesc, item.category, bold);
+            r++;
+          }
+
+          final photoBytes = await _loadImage(item.imagePath);
+          if (photoBytes != null) {
+            final pic = sheet.pictures.addStream(r, _cPhoto, photoBytes);
+            pic.width = 90;
+            pic.height = 110;
+          }
+          sheet.getRangeByIndex(r, _cPhoto).rowHeight = 82;
+
+          put(r, _cSno, sno);
+          put(r, _cDesc, item.itemCode, bold);
           if (!item.isOptional) {
-            put(r, 3, item.quantity, right);
+            put(r, _cQty, item.quantity, centerNum);
           }
-          put(r, 4, item.unitPrice, right);
-          if (item.isOptional) {
-            put(r, 5, '-', right);
-          } else {
-            put(r, 5, lineTotal, right);
-          }
+          put(r, _cPrice, item.unitPrice, rightNum);
+          put(
+              r,
+              _cTotal,
+              item.isOptional ? item.unitPrice : lineTotal,
+              rightNum);
           r++;
 
           for (final line in item.description.split('\n')) {
             final t = line.trim();
             if (t.isEmpty) continue;
             final lower = t.toLowerCase();
-            final style = lower.startsWith('warranty')
-                ? redBold
-                : lower.startsWith('size')
-                    ? bold
-                    : lower.startsWith('video link')
-                        ? blueBold
-                        : null;
-            put(r, 2, t, style);
+            if (lower.startsWith('video link:')) {
+              final url = t.substring(t.indexOf(':') + 1).trim();
+              putHyperlink(r, _cDesc, 'Video Link: Click Here', url, blueBold);
+            } else {
+              final style = lower.startsWith('warranty')
+                  ? redBold
+                  : lower.startsWith('size')
+                      ? bold
+                      : null;
+              put(r, _cDesc, t, style);
+            }
             r++;
           }
-          put(r, 1, 'Pictures are indicative and for Illustration purpose only',
-              bold);
+          put(r, _cPhoto, 'Pictures are indicative and for Illustration '
+              'purpose only', bold);
           r += 2;
           sno++;
         }
 
         // ---- Totals ----
-        put(r, 4, 'Total Value:', boldRight);
-        put(r, 5, details.subtotal, right);
+        put(r, _cPrice, 'Total Value:', boldRight);
+        put(r, _cTotal, details.subtotal, rightNum);
         r++;
         if (q.taxPercent > 0) {
-          put(r, 4, 'GST@ ${_pct(q.taxPercent)}%:', boldRight);
-          put(r, 5, details.taxAmount, right);
+          put(r, _cPrice, 'GST@ ${_pct(q.taxPercent)}%:', boldRight);
+          put(r, _cTotal, details.taxAmount, rightNum);
           r++;
         }
         if (q.deliveryCharges > 0) {
-          put(r, 4, 'Delivery Charges & Installation:', boldRight);
-          put(r, 5, q.deliveryCharges, right);
+          put(r, _cPrice, 'Delivery Charges & Installation:', boldRight);
+          put(r, _cTotal, q.deliveryCharges, rightNum);
           r++;
         }
-        put(r, 4, 'Grand Total Value:', goldBold);
-        put(r, 5, details.grandTotal, goldBold);
+        put(r, _cPrice, 'Grand Total Value:', goldBoldRight);
+        put(r, _cTotal, details.grandTotal, goldBoldRightNum);
         r += 2;
 
         // ---- Disclaimer ----
         if (q.terms.trim().isNotEmpty) {
-          put(r, 1, 'Disclaimer', bold);
+          put(r, _cPhoto, 'Disclaimer', bold);
           r++;
           for (final line in q.terms.split('\n')) {
             if (line.trim().isEmpty) continue;
-            put(r, 1, line.trim());
+            put(r, _cPhoto, line.trim());
             r++;
           }
           r++;
         }
 
         // ---- Signatures ----
-        put(r, 1, 'Sales Manager', bold);
-        put(r, 4, 'Account Manager', bold);
+        put(r, _cPhoto, 'Sales Manager', bold);
+        put(r, _cPrice, 'Account Manager', bold);
         r++;
-        put(r, 1, 'For Client');
-        put(r, 4, 'Internal');
+        put(r, _cPhoto, 'For Client');
+        put(r, _cPrice, 'Internal');
         r += 2;
 
         // ---- Footer ----
-        put(r, 1, company.name, bold);
+        put(r, _cPhoto, company.name, bold);
         r++;
-        put(r, 1, company.headOfficeLabel, bold);
-        put(r, 4, company.branchOfficeLabel, bold);
+        put(r, _cPhoto, company.headOfficeLabel, bold);
+        put(r, _cPrice, company.branchOfficeLabel, bold);
         r++;
         final hoLines = company.headOfficeAddress.split('\n');
         final brLines = company.branchOfficeAddress.split('\n');
         for (var i = 0; i < hoLines.length || i < brLines.length; i++) {
-          if (i < hoLines.length) put(r, 1, hoLines[i].trim());
-          if (i < brLines.length) put(r, 4, brLines[i].trim());
+          if (i < hoLines.length) put(r, _cPhoto, hoLines[i].trim());
+          if (i < brLines.length) put(r, _cPrice, brLines[i].trim());
           r++;
         }
-        put(r, 1, company.headOfficeTel);
-        put(r, 4, company.branchOfficeTel);
+        put(r, _cPhoto, company.headOfficeTel);
+        put(r, _cPrice, company.branchOfficeTel);
         r++;
-        put(r, 1, company.website, blueBold);
-        put(r, 4, company.email, blueBold);
+        put(r, _cPhoto, company.website, blueBold);
+        put(r, _cPrice, company.email, blueBold);
 
-        final bytes = excel.save();
-        if (bytes == null) throw Exception('Failed to encode workbook');
+        final bytes = workbook.saveAsStream();
+        workbook.dispose();
         final out = targetPath.toLowerCase().endsWith('.xlsx')
             ? targetPath
             : '$targetPath.xlsx';
         await File(out).writeAsBytes(bytes);
         return out;
       });
+
+  Future<Uint8List?> _loadImage(String path) async {
+    if (path.isEmpty) return null;
+    final file = File(path);
+    if (!await file.exists()) return null;
+    try {
+      return await file.readAsBytes();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Excel sheet names can't contain \ / ? * [ ] : and are capped at 31 chars.
+  String _safeSheetName(String name) {
+    final cleaned = name.replaceAll(RegExp(r'[\\/?*\[\]:]'), '-');
+    return cleaned.length > 31 ? cleaned.substring(0, 31) : cleaned;
+  }
 
   String _pct(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();

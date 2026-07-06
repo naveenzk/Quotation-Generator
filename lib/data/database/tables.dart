@@ -22,6 +22,7 @@ class Products extends Table {
   TextColumn get dimensions => text().withDefault(const Constant(''))();
   TextColumn get unit => text().withDefault(const Constant('pcs'))();
   TextColumn get warranty => text().withDefault(const Constant(''))();
+  TextColumn get videoLink => text().withDefault(const Constant(''))();
   RealColumn get costPrice => real().withDefault(const Constant(0))();
   RealColumn get sellingPrice => real().withDefault(const Constant(0))();
   RealColumn get discount => real().withDefault(const Constant(0))();
@@ -41,9 +42,6 @@ class ProductImages extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
-/// Quotation lifecycle status.
-enum QuotationStatus { draft, sent, approved, rejected, cancelled }
-
 /// Quotation header.
 class Quotations extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -55,9 +53,6 @@ class Quotations extends Table {
   TextColumn get salesperson => text().withDefault(const Constant(''))();
   DateTimeColumn get quotationDate =>
       dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get expiryDate => dateTime().nullable()();
-  TextColumn get status => textEnum<QuotationStatus>()
-      .withDefault(Constant(QuotationStatus.draft.name))();
   RealColumn get taxPercent => real().withDefault(const Constant(0))();
   RealColumn get deliveryCharges => real().withDefault(const Constant(0))();
   TextColumn get notes => text().withDefault(const Constant(''))();

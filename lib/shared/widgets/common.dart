@@ -25,7 +25,7 @@ class PageScaffold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(28, 24, 28, 16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
           child: Row(
             children: [
               Expanded(
@@ -34,13 +34,13 @@ class PageScaffold extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.w700)),
+                            fontSize: 18, fontWeight: FontWeight.w700)),
                     if (subtitle != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: 1),
                         child: Text(subtitle!,
                             style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 12,
                                 color: AppTheme.textSecondary)),
                       ),
                   ],
@@ -52,7 +52,7 @@ class PageScaffold extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: body,
           ),
         ),
@@ -68,7 +68,7 @@ class SearchField extends StatelessWidget {
     required this.hint,
     required this.onChanged,
     this.controller,
-    this.width = 320,
+    this.width = 260,
   });
 
   final String hint;
@@ -83,9 +83,10 @@ class SearchField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        style: const TextStyle(fontSize: 13),
         decoration: InputDecoration(
           hintText: hint,
-          prefixIcon: const Icon(Icons.search, size: 20),
+          prefixIcon: const Icon(Icons.search, size: 17),
           isDense: true,
         ),
       ),
@@ -165,21 +166,21 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: AppTheme.border),
-          const SizedBox(height: 12),
+          Icon(icon, size: 42, color: AppTheme.border),
+          const SizedBox(height: 10),
           Text(title,
               style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w600)),
+                  fontSize: 14, fontWeight: FontWeight.w600)),
           if (message != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 3),
               child: Text(message!,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      fontSize: 13, color: AppTheme.textSecondary)),
+                      fontSize: 12, color: AppTheme.textSecondary)),
             ),
           if (action != null)
-            Padding(padding: const EdgeInsets.only(top: 16), child: action!),
+            Padding(padding: const EdgeInsets.only(top: 14), child: action!),
         ],
       ),
     );
