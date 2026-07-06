@@ -74,7 +74,7 @@ class ExcelExportService {
         put(r, 2, _dateFormat.format(q.quotationDate), bold);
         r++;
         put(r, 1, 'Client Name:', right);
-        put(r, 2, details.customer.customerName, bold);
+        put(r, 2, q.customerName, bold);
         r++;
         put(r, 1, 'Project Name:', right);
         put(r, 2, q.projectName, bold);

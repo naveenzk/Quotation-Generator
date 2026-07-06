@@ -188,7 +188,7 @@ class PdfService {
                     metaRow('Quotation Ref. No.', q.quotationNumber),
                     metaRow('Project Serial No.', q.serialNo),
                     metaRow('Date:', _dateFormat.format(q.quotationDate)),
-                    metaRow('Client Name:', d.customer.customerName),
+                    metaRow('Client Name:', q.customerName),
                     metaRow('Project Name:', q.projectName),
                   ],
                 ),

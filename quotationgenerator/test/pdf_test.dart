@@ -10,26 +10,11 @@ import 'package:quotation_generator/data/services/pdf_service.dart';
 /// can be inspected manually.
 void main() {
   test('PDF generation matches reference structure', () async {
-    final customer = Customer(
-      id: 1,
-      companyName: '',
-      customerName: 'Mr. Umer Javed',
-      phone: '',
-      email: '',
-      address: '',
-      city: 'Karachi',
-      country: 'Pakistan',
-      ntn: '',
-      gstNumber: '',
-      notes: '',
-      createdAt: DateTime(2026, 3, 9),
-    );
-
     final quotation = Quotation(
       id: 1,
       quotationNumber: 'KARWI965',
       serialNo: QuotationRepository.buildSerial('KARWI965', 'Mr. Umer Javed'),
-      customerId: 1,
+      customerName: 'Mr. Umer Javed',
       projectName: 'Seating',
       salesperson: 'Sales Team',
       quotationDate: DateTime(2026, 3, 9),
@@ -136,7 +121,6 @@ void main() {
 
     final details = QuotationDetails(
       quotation: quotation,
-      customer: customer,
       items: withImages,
     );
 

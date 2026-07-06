@@ -16,7 +16,6 @@ import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/quotation_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../shared/widgets/common.dart';
-import '../customers/customers_screen.dart' show showCustomerEditor;
 import 'quotation_shared.dart';
 
 /// One editable line in the builder.
@@ -102,18 +101,13 @@ final _catalogProvider = StreamProvider<List<ProductDetails>>((ref) {
 final _builderCategoriesProvider = FutureProvider<List<Category>>(
     (ref) => ref.watch(categoryRepositoryProvider).getAll());
 
-final _builderCustomersProvider = FutureProvider<List<Customer>>(
-    (ref) => ref.watch(customerRepositoryProvider).getAll());
-
 class QuotationBuilderScreen extends ConsumerStatefulWidget {
   const QuotationBuilderScreen({
     super.key,
     this.quotationId,
-    this.initialCustomerId,
   });
 
   final int? quotationId;
-  final int? initialCustomerId;
 
   @override
   ConsumerState<QuotationBuilderScreen> createState() =>
@@ -127,7 +121,7 @@ class _QuotationBuilderScreenState
   String? _loadError;
 
   int? _quotationId;
-  int? _customerId;
+  final _customerNameCtrl = TextEditingController();
   final _numberCtrl = TextEditingController();
   final _projectCtrl = TextEditingController();
   final _salespersonCtrl = TextEditingController();
@@ -149,8 +143,8 @@ class _QuotationBuilderScreenState
   @override
   void dispose() {
     for (final c in [
-      _numberCtrl, _projectCtrl, _salespersonCtrl, _notesCtrl, _termsCtrl,
-      _taxCtrl, _deliveryCtrl,
+      _customerNameCtrl, _numberCtrl, _projectCtrl, _salespersonCtrl,
+      _notesCtrl, _termsCtrl, _taxCtrl, _deliveryCtrl,
     ]) {
       c.dispose();
     }
@@ -173,7 +167,7 @@ class _QuotationBuilderScreenState
         }
         final q = details.quotation;
         _quotationId = q.id;
-        _customerId = q.customerId;
+        _customerNameCtrl.text = q.customerName;
         _numberCtrl.text = q.quotationNumber;
         _projectCtrl.text = q.projectName;
         _salespersonCtrl.text = q.salesperson;
@@ -186,7 +180,6 @@ class _QuotationBuilderScreenState
         _status = q.status;
         _items.addAll(details.items.map(BuilderItem.fromRow));
       } else {
-        _customerId = widget.initialCustomerId;
         final prefix = await settings.get(SettingKeys.quotationPrefix,
             fallback: AppDefaults.quotationPrefix);
         _numberCtrl.text = await ref
@@ -224,25 +217,19 @@ class _QuotationBuilderScreenState
   }
 
   Future<QuotationDetails?> _buildDetailsForPdf() async {
-    if (_customerId == null) {
-      showError(context, 'Select a customer first');
+    final customerName = _customerNameCtrl.text.trim();
+    if (customerName.isEmpty) {
+      showError(context, 'Enter a customer name first');
       return null;
     }
-    final customer = await ref
-        .read(customerRepositoryProvider)
-        .getById(_customerId!);
-    if (customer == null) {
-      if (mounted) showError(context, 'Customer not found');
-      return null;
-    }
-    final serial = QuotationRepository.buildSerial(
-        _numberCtrl.text.trim(), customer.customerName);
+    final serial =
+        QuotationRepository.buildSerial(_numberCtrl.text.trim(), customerName);
     // Ephemeral objects for preview — not persisted until Save.
     final quotation = Quotation(
       id: _quotationId ?? -1,
       quotationNumber: _numberCtrl.text.trim(),
       serialNo: serial,
-      customerId: customer.id,
+      customerName: customerName,
       projectName: _projectCtrl.text.trim(),
       salesperson: _salespersonCtrl.text.trim(),
       quotationDate: _date,
@@ -274,13 +261,13 @@ class _QuotationBuilderScreenState
           isOptional: _items[i].isOptional,
         ),
     ];
-    return QuotationDetails(
-        quotation: quotation, customer: customer, items: items);
+    return QuotationDetails(quotation: quotation, items: items);
   }
 
   Future<bool> _save({bool silent = false}) async {
-    if (_customerId == null) {
-      showError(context, 'Select a customer');
+    final customerName = _customerNameCtrl.text.trim();
+    if (customerName.isEmpty) {
+      showError(context, 'Enter a customer name');
       return false;
     }
     if (_numberCtrl.text.trim().isEmpty) {
@@ -293,15 +280,13 @@ class _QuotationBuilderScreenState
     }
 
     setState(() => _saving = true);
-    final customer =
-        await ref.read(customerRepositoryProvider).getById(_customerId!);
-    final serial = QuotationRepository.buildSerial(
-        _numberCtrl.text.trim(), customer?.customerName ?? '');
+    final serial =
+        QuotationRepository.buildSerial(_numberCtrl.text.trim(), customerName);
 
     final header = QuotationsCompanion(
       quotationNumber: Value(_numberCtrl.text.trim()),
       serialNo: Value(serial),
-      customerId: Value(_customerId!),
+      customerName: Value(customerName),
       projectName: Value(_projectCtrl.text.trim()),
       salesperson: Value(_salespersonCtrl.text.trim()),
       quotationDate: Value(_date),
@@ -404,7 +389,7 @@ class _QuotationBuilderScreenState
     final details = await _buildDetailsForPdf();
     if (details == null || !mounted) return;
 
-    final customerLabel = details.customer.customerName
+    final customerLabel = details.quotation.customerName
         .replaceAll(RegExp(r'^(Mr|Mrs|Ms|Dr)\.?\s+', caseSensitive: false), '');
     final suggested =
         '${details.quotation.quotationNumber} - $customerLabel.pdf';
@@ -432,7 +417,7 @@ class _QuotationBuilderScreenState
     final details = await _buildDetailsForPdf();
     if (details == null || !mounted) return;
 
-    final customerLabel = details.customer.customerName
+    final customerLabel = details.quotation.customerName
         .replaceAll(RegExp(r'^(Mr|Mrs|Ms|Dr)\.?\s+', caseSensitive: false), '');
     final path = await FilePicker.platform.saveFile(
       dialogTitle: 'Export quotation to Excel',
@@ -733,9 +718,6 @@ class _QuotationBuilderScreenState
   }
 
   Widget _headerForm() {
-    final customers =
-        ref.watch(_builderCustomersProvider).value ?? const [];
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -746,44 +728,11 @@ class _QuotationBuilderScreenState
               children: [
                 Expanded(
                   flex: 3,
-                  child: DropdownButtonFormField<int>(
-                    key: ValueKey(
-                        'customer_${customers.length}_$_customerId'),
-                    initialValue: customers.any((c) => c.id == _customerId)
-                        ? _customerId
-                        : null,
+                  child: TextField(
+                    controller: _customerNameCtrl,
                     decoration:
-                        const InputDecoration(labelText: 'Customer *'),
-                    items: [
-                      for (final c in customers)
-                        DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            c.companyName.isEmpty
-                                ? c.customerName
-                                : '${c.customerName} — ${c.companyName}',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => _customerId = v),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Tooltip(
-                  message: 'New customer',
-                  child: OutlinedButton(
-                    onPressed: () async {
-                      final created =
-                          await showCustomerEditor(context, ref);
-                      if (created != null) {
-                        ref.invalidate(_builderCustomersProvider);
-                        setState(() => _customerId = created.id);
-                      }
-                    },
-                    style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.all(14)),
-                    child: const Icon(Icons.person_add_outlined, size: 20),
+                        const InputDecoration(labelText: 'Customer Name *'),
+                    onChanged: (_) => setState(() {}),
                   ),
                 ),
                 const SizedBox(width: 12),

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/about/about_screen.dart';
 import '../../features/categories/categories_screen.dart';
-import '../../features/customers/customers_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/products/products_screen.dart';
 import '../../features/quotations/quotation_builder_screen.dart';
@@ -23,10 +22,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const DashboardScreen(),
           ),
           GoRoute(
-            path: '/customers',
-            builder: (context, state) => const CustomersScreen(),
-          ),
-          GoRoute(
             path: '/furniture',
             builder: (context, state) => const ProductsScreen(),
           ),
@@ -40,12 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'new',
-                builder: (context, state) {
-                  final customerId = int.tryParse(
-                      state.uri.queryParameters['customerId'] ?? '');
-                  return QuotationBuilderScreen(
-                      initialCustomerId: customerId);
-                },
+                builder: (context, state) => const QuotationBuilderScreen(),
               ),
               GoRoute(
                 path: ':id',

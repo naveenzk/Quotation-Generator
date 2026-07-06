@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database/app_database.dart';
 import '../../data/repositories/category_repository.dart';
-import '../../data/repositories/customer_repository.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/quotation_repository.dart';
 import '../../data/repositories/settings_repository.dart';
@@ -27,9 +26,6 @@ final categoryRepositoryProvider = Provider<CategoryRepository>(
 final productRepositoryProvider = Provider<ProductRepository>((ref) =>
     ProductRepository(
         ref.watch(databaseProvider), ref.watch(imageServiceProvider)));
-
-final customerRepositoryProvider = Provider<CustomerRepository>(
-    (ref) => CustomerRepository(ref.watch(databaseProvider)));
 
 final quotationRepositoryProvider = Provider<QuotationRepository>(
     (ref) => QuotationRepository(ref.watch(databaseProvider)));

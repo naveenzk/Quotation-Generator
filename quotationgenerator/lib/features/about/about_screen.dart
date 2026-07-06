@@ -47,8 +47,8 @@ class AboutScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
                 const Text(
                   'Professional quotation generator for furniture businesses. '
-                  'Manage your catalog, customers and quotations, and export '
-                  'beautiful PDF quotes.',
+                  'Manage your catalog and quotations, and export beautiful '
+                  'PDF quotes.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13.5, height: 1.5),
                 ),

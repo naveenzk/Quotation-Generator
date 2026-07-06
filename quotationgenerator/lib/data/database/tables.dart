@@ -41,23 +41,6 @@ class ProductImages extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
-/// Customers directory.
-class Customers extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get companyName => text().withDefault(const Constant(''))();
-  TextColumn get customerName => text().withLength(min: 1, max: 200)();
-  TextColumn get phone => text().withDefault(const Constant(''))();
-  TextColumn get email => text().withDefault(const Constant(''))();
-  TextColumn get address => text().withDefault(const Constant(''))();
-  TextColumn get city => text().withDefault(const Constant(''))();
-  TextColumn get country =>
-      text().withDefault(const Constant('Pakistan'))();
-  TextColumn get ntn => text().withDefault(const Constant(''))();
-  TextColumn get gstNumber => text().withDefault(const Constant(''))();
-  TextColumn get notes => text().withDefault(const Constant(''))();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-}
-
 /// Quotation lifecycle status.
 enum QuotationStatus { draft, sent, approved, rejected, cancelled }
 
@@ -67,8 +50,7 @@ class Quotations extends Table {
   TextColumn get quotationNumber =>
       text().withLength(min: 1, max: 50).unique()();
   TextColumn get serialNo => text().withDefault(const Constant(''))();
-  IntColumn get customerId =>
-      integer().references(Customers, #id, onDelete: KeyAction.restrict)();
+  TextColumn get customerName => text().withDefault(const Constant(''))();
   TextColumn get projectName => text().withDefault(const Constant(''))();
   TextColumn get salesperson => text().withDefault(const Constant(''))();
   DateTimeColumn get quotationDate =>

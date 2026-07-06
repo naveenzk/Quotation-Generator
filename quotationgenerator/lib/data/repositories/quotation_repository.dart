@@ -3,16 +3,14 @@ import 'package:drift/drift.dart';
 import '../../core/utils/result.dart';
 import '../database/app_database.dart';
 
-/// Quotation joined with its customer and items.
+/// Quotation with its items.
 class QuotationDetails {
   const QuotationDetails({
     required this.quotation,
-    required this.customer,
     required this.items,
   });
 
   final Quotation quotation;
-  final Customer customer;
   final List<QuotationItem> items;
 
   /// Items that count toward totals (optional items are excluded).
@@ -37,17 +35,15 @@ class QuotationDetails {
 class QuotationSummary {
   const QuotationSummary({
     required this.quotation,
-    required this.customerName,
-    required this.companyName,
     required this.itemCount,
     required this.total,
   });
 
   final Quotation quotation;
-  final String customerName;
-  final String companyName;
   final int itemCount;
   final double total;
+
+  String get customerName => quotation.customerName;
 }
 
 class QuotationRepository {
@@ -102,21 +98,18 @@ class QuotationRepository {
     String search = '',
     QuotationStatus? status,
   }) {
-    final query = _db.select(_db.quotations).join([
-      innerJoin(_db.customers,
-          _db.customers.id.equalsExp(_db.quotations.customerId)),
-    ])
-      ..orderBy([OrderingTerm.desc(_db.quotations.quotationDate)]);
+    final query = _db.select(_db.quotations)
+      ..orderBy([(q) => OrderingTerm.desc(q.quotationDate)]);
 
     if (search.trim().isNotEmpty) {
       final s = '%${search.trim()}%';
-      query.where(_db.quotations.quotationNumber.like(s) |
-          _db.quotations.projectName.like(s) |
-          _db.customers.customerName.like(s) |
-          _db.customers.companyName.like(s));
+      query.where((q) =>
+          q.quotationNumber.like(s) |
+          q.projectName.like(s) |
+          q.customerName.like(s));
     }
     if (status != null) {
-      query.where(_db.quotations.status.equalsValue(status));
+      query.where((q) => q.status.equalsValue(status));
     }
 
     return query.watch().asyncMap((rows) async {
@@ -125,9 +118,7 @@ class QuotationRepository {
       for (final item in items) {
         byQuotation.putIfAbsent(item.quotationId, () => []).add(item);
       }
-      return rows.map((row) {
-        final q = row.readTable(_db.quotations);
-        final c = row.readTable(_db.customers);
+      return rows.map((q) {
         final qItems = byQuotation[q.id] ?? const <QuotationItem>[];
         final subtotal = qItems.where((i) => !i.isOptional).fold<double>(
             0,
@@ -137,8 +128,6 @@ class QuotationRepository {
             subtotal * (1 + q.taxPercent / 100) + q.deliveryCharges;
         return QuotationSummary(
           quotation: q,
-          customerName: c.customerName,
-          companyName: c.companyName,
           itemCount: qItems.length,
           total: total,
         );
@@ -147,22 +136,15 @@ class QuotationRepository {
   }
 
   Future<QuotationDetails?> getDetails(int id) async {
-    final row = await (_db.select(_db.quotations).join([
-      innerJoin(_db.customers,
-          _db.customers.id.equalsExp(_db.quotations.customerId)),
-    ])
-          ..where(_db.quotations.id.equals(id)))
+    final q = await (_db.select(_db.quotations)
+          ..where((q) => q.id.equals(id)))
         .getSingleOrNull();
-    if (row == null) return null;
+    if (q == null) return null;
     final items = await (_db.select(_db.quotationItems)
           ..where((i) => i.quotationId.equals(id))
           ..orderBy([(i) => OrderingTerm.asc(i.sortOrder)]))
         .get();
-    return QuotationDetails(
-      quotation: row.readTable(_db.quotations),
-      customer: row.readTable(_db.customers),
-      items: items,
-    );
+    return QuotationDetails(quotation: q, items: items);
   }
 
   /// Creates or replaces a quotation with its items atomically.
@@ -235,9 +217,9 @@ class QuotationRepository {
           final copy =
               await _db.into(_db.quotations).insertReturning(QuotationsCompanion(
                     quotationNumber: Value(newNumber),
-                    serialNo: Value(
-                        buildSerial(newNumber, details.customer.customerName)),
-                    customerId: Value(q.customerId),
+                    serialNo:
+                        Value(buildSerial(newNumber, q.customerName)),
+                    customerName: Value(q.customerName),
                     projectName: Value(q.projectName),
                     salesperson: Value(q.salesperson),
                     quotationDate: Value(DateTime.now()),

@@ -132,7 +132,6 @@ class _QuotationTile extends ConsumerWidget {
       ),
       subtitle: Text(
         '${summary.customerName}'
-        '${summary.companyName.isNotEmpty ? ' · ${summary.companyName}' : ''}'
         ' · ${Formatters.date.format(q.quotationDate)}'
         ' · ${summary.itemCount} item(s)',
         maxLines: 1,
@@ -186,7 +185,7 @@ class _QuotationTile extends ConsumerWidget {
     if (action == 'excel') {
       final details = await repo.getDetails(q.id);
       if (details == null || !context.mounted) return;
-      final customerLabel = details.customer.customerName.replaceAll(
+      final customerLabel = details.quotation.customerName.replaceAll(
           RegExp(r'^(Mr|Mrs|Ms|Dr)\.?\s+', caseSensitive: false), '');
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Export quotation to Excel',

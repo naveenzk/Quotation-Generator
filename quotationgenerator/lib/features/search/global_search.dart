@@ -21,7 +21,7 @@ class SearchHit {
     this.imagePath,
   });
 
-  final String type; // customer | product | quotation
+  final String type; // product | quotation
   final String title;
   final String subtitle;
   final IconData icon;
@@ -36,20 +36,6 @@ final _resultsProvider = FutureProvider<List<SearchHit>>((ref) async {
   if (query.length < 2) return const [];
 
   final hits = <SearchHit>[];
-
-  final customers = await ref
-      .read(customerRepositoryProvider)
-      .watchAll(search: query)
-      .first;
-  hits.addAll(customers.take(5).map((c) => SearchHit(
-        type: 'customer',
-        title: c.customerName,
-        subtitle: [c.companyName, c.phone, c.city]
-            .where((s) => s.isNotEmpty)
-            .join(' · '),
-        icon: Icons.person_outline,
-        entityId: c.id,
-      )));
 
   final products = await ref
       .read(productRepositoryProvider)
@@ -127,7 +113,7 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
               onChanged: (v) =>
                   ref.read(_queryProvider.notifier).state = v,
               decoration: const InputDecoration(
-                hintText: 'Search customers, products, quotations…',
+                hintText: 'Search products, quotations…',
                 prefixIcon: Icon(Icons.search),
               ),
             ),
@@ -200,8 +186,6 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
   void _open(BuildContext context, SearchHit hit) {
     Navigator.of(context).pop();
     switch (hit.type) {
-      case 'customer':
-        context.go('/customers');
       case 'product':
         // Open the product editor directly.
         showProductEditor(context, ref, productId: hit.entityId);

@@ -12,7 +12,6 @@ class AppShell extends StatelessWidget {
 
   static const _destinations = [
     (path: '/dashboard', icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: 'Dashboard'),
-    (path: '/customers', icon: Icons.people_outline, selected: Icons.people, label: 'Customers'),
     (path: '/furniture', icon: Icons.chair_outlined, selected: Icons.chair, label: 'Furniture'),
     (path: '/categories', icon: Icons.category_outlined, selected: Icons.category, label: 'Categories'),
     (path: '/quotations', icon: Icons.description_outlined, selected: Icons.description, label: 'Quotations'),

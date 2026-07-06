@@ -12,7 +12,6 @@ part 'app_database.g.dart';
   Categories,
   Products,
   ProductImages,
-  Customers,
   Quotations,
   QuotationItems,
   Settings,
@@ -24,7 +23,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,6 +34,22 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.addColumn(quotationItems, quotationItems.isOptional);
+          }
+          if (from < 3) {
+            // Replace the customers table + FK with a plain text name on
+            // the quotation itself — customers are no longer a managed
+            // entity, just typed in per quotation.
+            await m.alterTable(TableMigration(
+              table: quotations,
+              newColumns: [quotations.customerName],
+              columnTransformer: {
+                quotations.customerName: const CustomExpression<String>(
+                  "COALESCE((SELECT customer_name FROM customers "
+                  "WHERE customers.id = quotations.customer_id), '')",
+                ),
+              },
+            ));
+            await m.deleteTable('customers');
           }
         },
         beforeOpen: (details) async {
@@ -50,13 +65,9 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_product_images_product ON product_images(product_id)');
     await customStatement(
-        'CREATE INDEX IF NOT EXISTS idx_quotations_customer ON quotations(customer_id)');
-    await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_quotations_date ON quotations(quotation_date)');
     await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_quotation_items_quotation ON quotation_items(quotation_id)');
-    await customStatement(
-        'CREATE INDEX IF NOT EXISTS idx_customers_name ON customers(customer_name)');
   }
 
   static QueryExecutor _openConnection() {

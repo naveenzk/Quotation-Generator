@@ -10,8 +10,6 @@ import '../../core/utils/formatters.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/quotation_repository.dart';
 import '../../shared/widgets/common.dart';
-import '../customers/customers_screen.dart'
-    show customersStreamProvider, showCustomerEditor;
 import '../products/product_editor.dart';
 import '../quotations/quotation_shared.dart';
 import '../quotations/quotations_screen.dart' show quotationsStreamProvider;
@@ -19,13 +17,11 @@ import '../quotations/quotations_screen.dart' show quotationsStreamProvider;
 /// Aggregated dashboard statistics.
 class DashboardStats {
   const DashboardStats({
-    required this.customers,
     required this.products,
     required this.quotations,
     required this.revenue,
   });
 
-  final int customers;
   final int products;
   final int quotations;
   final double revenue;
@@ -33,27 +29,21 @@ class DashboardStats {
 
 final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
   final quotations = ref.watch(quotationsStreamProvider);
-  final customers = ref.watch(customersStreamProvider);
 
   return quotations.when(
     loading: () => const AsyncValue.loading(),
     error: AsyncValue.error,
-    data: (qs) => customers.when(
-      loading: () => const AsyncValue.loading(),
-      error: AsyncValue.error,
-      data: (cs) {
-        // Revenue counts approved quotations only.
-        final revenue = qs
-            .where((q) => q.quotation.status == QuotationStatus.approved)
-            .fold<double>(0, (sum, q) => sum + q.total);
-        return AsyncValue.data(DashboardStats(
-          customers: cs.length,
-          products: -1, // filled by separate provider below
-          quotations: qs.length,
-          revenue: revenue,
-        ));
-      },
-    ),
+    data: (qs) {
+      // Revenue counts approved quotations only.
+      final revenue = qs
+          .where((q) => q.quotation.status == QuotationStatus.approved)
+          .fold<double>(0, (sum, q) => sum + q.total);
+      return AsyncValue.data(DashboardStats(
+        products: -1, // filled by separate provider below
+        quotations: qs.length,
+        revenue: revenue,
+      ));
+    },
   );
 });
 
@@ -85,7 +75,6 @@ class DashboardScreen extends ConsumerWidget {
     final stats = ref.watch(dashboardStatsProvider);
     final productCount = ref.watch(_productCountProvider);
     final quotations = ref.watch(quotationsStreamProvider);
-    final customers = ref.watch(customersStreamProvider);
     final currency = ref.watch(currencyProvider);
 
     return PageScaffold(
@@ -96,13 +85,6 @@ class DashboardScreen extends ConsumerWidget {
           // ---- Stat cards ----
           Row(
             children: [
-              _StatCard(
-                icon: Icons.people_outline,
-                label: 'Total Customers',
-                value: stats.value?.customers.toString() ?? '…',
-                color: const Color(0xFF1565C0),
-              ),
-              const SizedBox(width: 16),
               _StatCard(
                 icon: Icons.chair_outlined,
                 label: 'Total Products',
@@ -152,13 +134,6 @@ class DashboardScreen extends ConsumerWidget {
                     icon: const Icon(Icons.chair_outlined, size: 18),
                     label: const Text('Add Furniture'),
                   ),
-                  const SizedBox(width: 12),
-                  OutlinedButton.icon(
-                    onPressed: () => showCustomerEditor(context, ref),
-                    icon:
-                        const Icon(Icons.person_add_outlined, size: 18),
-                    label: const Text('Add Customer'),
-                  ),
                 ],
               ),
             ),
@@ -201,21 +176,8 @@ class DashboardScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // ---- Recent lists ----
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _RecentQuotations(
-                    quotations: quotations.value ?? const [],
-                    currency: currency),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _LatestCustomers(
-                    customers: customers.value ?? const []),
-              ),
-            ],
-          ),
+          _RecentQuotations(
+              quotations: quotations.value ?? const [], currency: currency),
         ],
       ),
     );
@@ -523,71 +485,3 @@ class _RecentQuotations extends StatelessWidget {
   }
 }
 
-class _LatestCustomers extends StatelessWidget {
-  const _LatestCustomers({required this.customers});
-
-  final List<Customer> customers;
-
-  @override
-  Widget build(BuildContext context) {
-    final latest = customers.sortedBy((c) => c.createdAt).reversed.take(6);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text('Latest Customers',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 14)),
-                ),
-                TextButton(
-                  onPressed: () => context.go('/customers'),
-                  child: const Text('View all'),
-                ),
-              ],
-            ),
-            if (latest.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 20),
-                child: Text('No customers yet',
-                    style: TextStyle(
-                        color: AppTheme.textSecondary, fontSize: 13)),
-              )
-            else
-              for (final c in latest)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    radius: 15,
-                    backgroundColor:
-                        AppTheme.accent.withValues(alpha: 0.12),
-                    foregroundColor: AppTheme.accent,
-                    child: Text(
-                      c.customerName.isEmpty
-                          ? '?'
-                          : c.customerName[0].toUpperCase(),
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                  title: Text(c.customerName,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13)),
-                  subtitle: Text(
-                      c.companyName.isEmpty ? c.city : c.companyName,
-                      style: const TextStyle(fontSize: 12)),
-                  trailing: Text(Formatters.date.format(c.createdAt),
-                      style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppTheme.textSecondary)),
-                ),
-          ],
-        ),
-      ),
-    );
-  }
-}
