@@ -479,18 +479,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _discountMeta = const VerificationMeta(
-    'discount',
-  );
-  @override
-  late final GeneratedColumn<double> discount = GeneratedColumn<double>(
-    'discount',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
   static const VerificationMeta _taxRateMeta = const VerificationMeta(
     'taxRate',
   );
@@ -568,7 +556,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     videoLink,
     costPrice,
     sellingPrice,
-    discount,
     taxRate,
     stock,
     isActive,
@@ -683,12 +670,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         ),
       );
     }
-    if (data.containsKey('discount')) {
-      context.handle(
-        _discountMeta,
-        discount.isAcceptableOrUnknown(data['discount']!, _discountMeta),
-      );
-    }
     if (data.containsKey('tax_rate')) {
       context.handle(
         _taxRateMeta,
@@ -784,10 +765,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.double,
         data['${effectivePrefix}selling_price'],
       )!,
-      discount: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}discount'],
-      )!,
       taxRate: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}tax_rate'],
@@ -832,7 +809,6 @@ class Product extends DataClass implements Insertable<Product> {
   final String videoLink;
   final double costPrice;
   final double sellingPrice;
-  final double discount;
   final double taxRate;
   final int stock;
   final bool isActive;
@@ -853,7 +829,6 @@ class Product extends DataClass implements Insertable<Product> {
     required this.videoLink,
     required this.costPrice,
     required this.sellingPrice,
-    required this.discount,
     required this.taxRate,
     required this.stock,
     required this.isActive,
@@ -877,7 +852,6 @@ class Product extends DataClass implements Insertable<Product> {
     map['video_link'] = Variable<String>(videoLink);
     map['cost_price'] = Variable<double>(costPrice);
     map['selling_price'] = Variable<double>(sellingPrice);
-    map['discount'] = Variable<double>(discount);
     map['tax_rate'] = Variable<double>(taxRate);
     map['stock'] = Variable<int>(stock);
     map['is_active'] = Variable<bool>(isActive);
@@ -902,7 +876,6 @@ class Product extends DataClass implements Insertable<Product> {
       videoLink: Value(videoLink),
       costPrice: Value(costPrice),
       sellingPrice: Value(sellingPrice),
-      discount: Value(discount),
       taxRate: Value(taxRate),
       stock: Value(stock),
       isActive: Value(isActive),
@@ -931,7 +904,6 @@ class Product extends DataClass implements Insertable<Product> {
       videoLink: serializer.fromJson<String>(json['videoLink']),
       costPrice: serializer.fromJson<double>(json['costPrice']),
       sellingPrice: serializer.fromJson<double>(json['sellingPrice']),
-      discount: serializer.fromJson<double>(json['discount']),
       taxRate: serializer.fromJson<double>(json['taxRate']),
       stock: serializer.fromJson<int>(json['stock']),
       isActive: serializer.fromJson<bool>(json['isActive']),
@@ -957,7 +929,6 @@ class Product extends DataClass implements Insertable<Product> {
       'videoLink': serializer.toJson<String>(videoLink),
       'costPrice': serializer.toJson<double>(costPrice),
       'sellingPrice': serializer.toJson<double>(sellingPrice),
-      'discount': serializer.toJson<double>(discount),
       'taxRate': serializer.toJson<double>(taxRate),
       'stock': serializer.toJson<int>(stock),
       'isActive': serializer.toJson<bool>(isActive),
@@ -981,7 +952,6 @@ class Product extends DataClass implements Insertable<Product> {
     String? videoLink,
     double? costPrice,
     double? sellingPrice,
-    double? discount,
     double? taxRate,
     int? stock,
     bool? isActive,
@@ -1002,7 +972,6 @@ class Product extends DataClass implements Insertable<Product> {
     videoLink: videoLink ?? this.videoLink,
     costPrice: costPrice ?? this.costPrice,
     sellingPrice: sellingPrice ?? this.sellingPrice,
-    discount: discount ?? this.discount,
     taxRate: taxRate ?? this.taxRate,
     stock: stock ?? this.stock,
     isActive: isActive ?? this.isActive,
@@ -1035,7 +1004,6 @@ class Product extends DataClass implements Insertable<Product> {
       sellingPrice: data.sellingPrice.present
           ? data.sellingPrice.value
           : this.sellingPrice,
-      discount: data.discount.present ? data.discount.value : this.discount,
       taxRate: data.taxRate.present ? data.taxRate.value : this.taxRate,
       stock: data.stock.present ? data.stock.value : this.stock,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
@@ -1063,7 +1031,6 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('videoLink: $videoLink, ')
           ..write('costPrice: $costPrice, ')
           ..write('sellingPrice: $sellingPrice, ')
-          ..write('discount: $discount, ')
           ..write('taxRate: $taxRate, ')
           ..write('stock: $stock, ')
           ..write('isActive: $isActive, ')
@@ -1089,7 +1056,6 @@ class Product extends DataClass implements Insertable<Product> {
     videoLink,
     costPrice,
     sellingPrice,
-    discount,
     taxRate,
     stock,
     isActive,
@@ -1114,7 +1080,6 @@ class Product extends DataClass implements Insertable<Product> {
           other.videoLink == this.videoLink &&
           other.costPrice == this.costPrice &&
           other.sellingPrice == this.sellingPrice &&
-          other.discount == this.discount &&
           other.taxRate == this.taxRate &&
           other.stock == this.stock &&
           other.isActive == this.isActive &&
@@ -1137,7 +1102,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String> videoLink;
   final Value<double> costPrice;
   final Value<double> sellingPrice;
-  final Value<double> discount;
   final Value<double> taxRate;
   final Value<int> stock;
   final Value<bool> isActive;
@@ -1158,7 +1122,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.videoLink = const Value.absent(),
     this.costPrice = const Value.absent(),
     this.sellingPrice = const Value.absent(),
-    this.discount = const Value.absent(),
     this.taxRate = const Value.absent(),
     this.stock = const Value.absent(),
     this.isActive = const Value.absent(),
@@ -1180,7 +1143,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.videoLink = const Value.absent(),
     this.costPrice = const Value.absent(),
     this.sellingPrice = const Value.absent(),
-    this.discount = const Value.absent(),
     this.taxRate = const Value.absent(),
     this.stock = const Value.absent(),
     this.isActive = const Value.absent(),
@@ -1204,7 +1166,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<String>? videoLink,
     Expression<double>? costPrice,
     Expression<double>? sellingPrice,
-    Expression<double>? discount,
     Expression<double>? taxRate,
     Expression<int>? stock,
     Expression<bool>? isActive,
@@ -1226,7 +1187,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (videoLink != null) 'video_link': videoLink,
       if (costPrice != null) 'cost_price': costPrice,
       if (sellingPrice != null) 'selling_price': sellingPrice,
-      if (discount != null) 'discount': discount,
       if (taxRate != null) 'tax_rate': taxRate,
       if (stock != null) 'stock': stock,
       if (isActive != null) 'is_active': isActive,
@@ -1250,7 +1210,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<String>? videoLink,
     Value<double>? costPrice,
     Value<double>? sellingPrice,
-    Value<double>? discount,
     Value<double>? taxRate,
     Value<int>? stock,
     Value<bool>? isActive,
@@ -1272,7 +1231,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       videoLink: videoLink ?? this.videoLink,
       costPrice: costPrice ?? this.costPrice,
       sellingPrice: sellingPrice ?? this.sellingPrice,
-      discount: discount ?? this.discount,
       taxRate: taxRate ?? this.taxRate,
       stock: stock ?? this.stock,
       isActive: isActive ?? this.isActive,
@@ -1326,9 +1284,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (sellingPrice.present) {
       map['selling_price'] = Variable<double>(sellingPrice.value);
     }
-    if (discount.present) {
-      map['discount'] = Variable<double>(discount.value);
-    }
     if (taxRate.present) {
       map['tax_rate'] = Variable<double>(taxRate.value);
     }
@@ -1364,7 +1319,6 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('videoLink: $videoLink, ')
           ..write('costPrice: $costPrice, ')
           ..write('sellingPrice: $sellingPrice, ')
-          ..write('discount: $discount, ')
           ..write('taxRate: $taxRate, ')
           ..write('stock: $stock, ')
           ..write('isActive: $isActive, ')
@@ -1767,27 +1721,6 @@ class $QuotationsTable extends Quotations
         requiredDuringInsert: false,
         defaultValue: currentDateAndTime,
       );
-  static const VerificationMeta _expiryDateMeta = const VerificationMeta(
-    'expiryDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> expiryDate = GeneratedColumn<DateTime>(
-    'expiry_date',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<QuotationStatus, String> status =
-      GeneratedColumn<String>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: Constant(QuotationStatus.draft.name),
-      ).withConverter<QuotationStatus>($QuotationsTable.$converterstatus);
   static const VerificationMeta _taxPercentMeta = const VerificationMeta(
     'taxPercent',
   );
@@ -1865,8 +1798,6 @@ class $QuotationsTable extends Quotations
     projectName,
     salesperson,
     quotationDate,
-    expiryDate,
-    status,
     taxPercent,
     deliveryCharges,
     notes,
@@ -1940,12 +1871,6 @@ class $QuotationsTable extends Quotations
           data['quotation_date']!,
           _quotationDateMeta,
         ),
-      );
-    }
-    if (data.containsKey('expiry_date')) {
-      context.handle(
-        _expiryDateMeta,
-        expiryDate.isAcceptableOrUnknown(data['expiry_date']!, _expiryDateMeta),
       );
     }
     if (data.containsKey('tax_percent')) {
@@ -2024,16 +1949,6 @@ class $QuotationsTable extends Quotations
         DriftSqlType.dateTime,
         data['${effectivePrefix}quotation_date'],
       )!,
-      expiryDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}expiry_date'],
-      ),
-      status: $QuotationsTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}status'],
-        )!,
-      ),
       taxPercent: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}tax_percent'],
@@ -2065,9 +1980,6 @@ class $QuotationsTable extends Quotations
   $QuotationsTable createAlias(String alias) {
     return $QuotationsTable(attachedDatabase, alias);
   }
-
-  static JsonTypeConverter2<QuotationStatus, String, String> $converterstatus =
-      const EnumNameConverter<QuotationStatus>(QuotationStatus.values);
 }
 
 class Quotation extends DataClass implements Insertable<Quotation> {
@@ -2078,8 +1990,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
   final String projectName;
   final String salesperson;
   final DateTime quotationDate;
-  final DateTime? expiryDate;
-  final QuotationStatus status;
   final double taxPercent;
   final double deliveryCharges;
   final String notes;
@@ -2094,8 +2004,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     required this.projectName,
     required this.salesperson,
     required this.quotationDate,
-    this.expiryDate,
-    required this.status,
     required this.taxPercent,
     required this.deliveryCharges,
     required this.notes,
@@ -2113,14 +2021,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     map['project_name'] = Variable<String>(projectName);
     map['salesperson'] = Variable<String>(salesperson);
     map['quotation_date'] = Variable<DateTime>(quotationDate);
-    if (!nullToAbsent || expiryDate != null) {
-      map['expiry_date'] = Variable<DateTime>(expiryDate);
-    }
-    {
-      map['status'] = Variable<String>(
-        $QuotationsTable.$converterstatus.toSql(status),
-      );
-    }
     map['tax_percent'] = Variable<double>(taxPercent);
     map['delivery_charges'] = Variable<double>(deliveryCharges);
     map['notes'] = Variable<String>(notes);
@@ -2139,10 +2039,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       projectName: Value(projectName),
       salesperson: Value(salesperson),
       quotationDate: Value(quotationDate),
-      expiryDate: expiryDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(expiryDate),
-      status: Value(status),
       taxPercent: Value(taxPercent),
       deliveryCharges: Value(deliveryCharges),
       notes: Value(notes),
@@ -2165,10 +2061,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       projectName: serializer.fromJson<String>(json['projectName']),
       salesperson: serializer.fromJson<String>(json['salesperson']),
       quotationDate: serializer.fromJson<DateTime>(json['quotationDate']),
-      expiryDate: serializer.fromJson<DateTime?>(json['expiryDate']),
-      status: $QuotationsTable.$converterstatus.fromJson(
-        serializer.fromJson<String>(json['status']),
-      ),
       taxPercent: serializer.fromJson<double>(json['taxPercent']),
       deliveryCharges: serializer.fromJson<double>(json['deliveryCharges']),
       notes: serializer.fromJson<String>(json['notes']),
@@ -2188,10 +2080,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       'projectName': serializer.toJson<String>(projectName),
       'salesperson': serializer.toJson<String>(salesperson),
       'quotationDate': serializer.toJson<DateTime>(quotationDate),
-      'expiryDate': serializer.toJson<DateTime?>(expiryDate),
-      'status': serializer.toJson<String>(
-        $QuotationsTable.$converterstatus.toJson(status),
-      ),
       'taxPercent': serializer.toJson<double>(taxPercent),
       'deliveryCharges': serializer.toJson<double>(deliveryCharges),
       'notes': serializer.toJson<String>(notes),
@@ -2209,8 +2097,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     String? projectName,
     String? salesperson,
     DateTime? quotationDate,
-    Value<DateTime?> expiryDate = const Value.absent(),
-    QuotationStatus? status,
     double? taxPercent,
     double? deliveryCharges,
     String? notes,
@@ -2225,8 +2111,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     projectName: projectName ?? this.projectName,
     salesperson: salesperson ?? this.salesperson,
     quotationDate: quotationDate ?? this.quotationDate,
-    expiryDate: expiryDate.present ? expiryDate.value : this.expiryDate,
-    status: status ?? this.status,
     taxPercent: taxPercent ?? this.taxPercent,
     deliveryCharges: deliveryCharges ?? this.deliveryCharges,
     notes: notes ?? this.notes,
@@ -2253,10 +2137,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       quotationDate: data.quotationDate.present
           ? data.quotationDate.value
           : this.quotationDate,
-      expiryDate: data.expiryDate.present
-          ? data.expiryDate.value
-          : this.expiryDate,
-      status: data.status.present ? data.status.value : this.status,
       taxPercent: data.taxPercent.present
           ? data.taxPercent.value
           : this.taxPercent,
@@ -2282,8 +2162,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
           ..write('projectName: $projectName, ')
           ..write('salesperson: $salesperson, ')
           ..write('quotationDate: $quotationDate, ')
-          ..write('expiryDate: $expiryDate, ')
-          ..write('status: $status, ')
           ..write('taxPercent: $taxPercent, ')
           ..write('deliveryCharges: $deliveryCharges, ')
           ..write('notes: $notes, ')
@@ -2303,8 +2181,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     projectName,
     salesperson,
     quotationDate,
-    expiryDate,
-    status,
     taxPercent,
     deliveryCharges,
     notes,
@@ -2323,8 +2199,6 @@ class Quotation extends DataClass implements Insertable<Quotation> {
           other.projectName == this.projectName &&
           other.salesperson == this.salesperson &&
           other.quotationDate == this.quotationDate &&
-          other.expiryDate == this.expiryDate &&
-          other.status == this.status &&
           other.taxPercent == this.taxPercent &&
           other.deliveryCharges == this.deliveryCharges &&
           other.notes == this.notes &&
@@ -2341,8 +2215,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
   final Value<String> projectName;
   final Value<String> salesperson;
   final Value<DateTime> quotationDate;
-  final Value<DateTime?> expiryDate;
-  final Value<QuotationStatus> status;
   final Value<double> taxPercent;
   final Value<double> deliveryCharges;
   final Value<String> notes;
@@ -2357,8 +2229,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     this.projectName = const Value.absent(),
     this.salesperson = const Value.absent(),
     this.quotationDate = const Value.absent(),
-    this.expiryDate = const Value.absent(),
-    this.status = const Value.absent(),
     this.taxPercent = const Value.absent(),
     this.deliveryCharges = const Value.absent(),
     this.notes = const Value.absent(),
@@ -2374,8 +2244,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     this.projectName = const Value.absent(),
     this.salesperson = const Value.absent(),
     this.quotationDate = const Value.absent(),
-    this.expiryDate = const Value.absent(),
-    this.status = const Value.absent(),
     this.taxPercent = const Value.absent(),
     this.deliveryCharges = const Value.absent(),
     this.notes = const Value.absent(),
@@ -2391,8 +2259,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     Expression<String>? projectName,
     Expression<String>? salesperson,
     Expression<DateTime>? quotationDate,
-    Expression<DateTime>? expiryDate,
-    Expression<String>? status,
     Expression<double>? taxPercent,
     Expression<double>? deliveryCharges,
     Expression<String>? notes,
@@ -2408,8 +2274,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
       if (projectName != null) 'project_name': projectName,
       if (salesperson != null) 'salesperson': salesperson,
       if (quotationDate != null) 'quotation_date': quotationDate,
-      if (expiryDate != null) 'expiry_date': expiryDate,
-      if (status != null) 'status': status,
       if (taxPercent != null) 'tax_percent': taxPercent,
       if (deliveryCharges != null) 'delivery_charges': deliveryCharges,
       if (notes != null) 'notes': notes,
@@ -2427,8 +2291,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     Value<String>? projectName,
     Value<String>? salesperson,
     Value<DateTime>? quotationDate,
-    Value<DateTime?>? expiryDate,
-    Value<QuotationStatus>? status,
     Value<double>? taxPercent,
     Value<double>? deliveryCharges,
     Value<String>? notes,
@@ -2444,8 +2306,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
       projectName: projectName ?? this.projectName,
       salesperson: salesperson ?? this.salesperson,
       quotationDate: quotationDate ?? this.quotationDate,
-      expiryDate: expiryDate ?? this.expiryDate,
-      status: status ?? this.status,
       taxPercent: taxPercent ?? this.taxPercent,
       deliveryCharges: deliveryCharges ?? this.deliveryCharges,
       notes: notes ?? this.notes,
@@ -2479,14 +2339,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     if (quotationDate.present) {
       map['quotation_date'] = Variable<DateTime>(quotationDate.value);
     }
-    if (expiryDate.present) {
-      map['expiry_date'] = Variable<DateTime>(expiryDate.value);
-    }
-    if (status.present) {
-      map['status'] = Variable<String>(
-        $QuotationsTable.$converterstatus.toSql(status.value),
-      );
-    }
     if (taxPercent.present) {
       map['tax_percent'] = Variable<double>(taxPercent.value);
     }
@@ -2518,8 +2370,6 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
           ..write('projectName: $projectName, ')
           ..write('salesperson: $salesperson, ')
           ..write('quotationDate: $quotationDate, ')
-          ..write('expiryDate: $expiryDate, ')
-          ..write('status: $status, ')
           ..write('taxPercent: $taxPercent, ')
           ..write('deliveryCharges: $deliveryCharges, ')
           ..write('notes: $notes, ')
@@ -2655,18 +2505,6 @@ class $QuotationItemsTable extends QuotationItems
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _discountMeta = const VerificationMeta(
-    'discount',
-  );
-  @override
-  late final GeneratedColumn<double> discount = GeneratedColumn<double>(
-    'discount',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
   static const VerificationMeta _taxRateMeta = const VerificationMeta(
     'taxRate',
   );
@@ -2718,7 +2556,6 @@ class $QuotationItemsTable extends QuotationItems
     imagePath,
     quantity,
     unitPrice,
-    discount,
     taxRate,
     sortOrder,
     isOptional,
@@ -2802,12 +2639,6 @@ class $QuotationItemsTable extends QuotationItems
         unitPrice.isAcceptableOrUnknown(data['unit_price']!, _unitPriceMeta),
       );
     }
-    if (data.containsKey('discount')) {
-      context.handle(
-        _discountMeta,
-        discount.isAcceptableOrUnknown(data['discount']!, _discountMeta),
-      );
-    }
     if (data.containsKey('tax_rate')) {
       context.handle(
         _taxRateMeta,
@@ -2875,10 +2706,6 @@ class $QuotationItemsTable extends QuotationItems
         DriftSqlType.double,
         data['${effectivePrefix}unit_price'],
       )!,
-      discount: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}discount'],
-      )!,
       taxRate: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}tax_rate'],
@@ -2911,7 +2738,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
   final String imagePath;
   final double quantity;
   final double unitPrice;
-  final double discount;
   final double taxRate;
   final int sortOrder;
 
@@ -2929,7 +2755,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     required this.imagePath,
     required this.quantity,
     required this.unitPrice,
-    required this.discount,
     required this.taxRate,
     required this.sortOrder,
     required this.isOptional,
@@ -2949,7 +2774,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     map['image_path'] = Variable<String>(imagePath);
     map['quantity'] = Variable<double>(quantity);
     map['unit_price'] = Variable<double>(unitPrice);
-    map['discount'] = Variable<double>(discount);
     map['tax_rate'] = Variable<double>(taxRate);
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_optional'] = Variable<bool>(isOptional);
@@ -2970,7 +2794,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       imagePath: Value(imagePath),
       quantity: Value(quantity),
       unitPrice: Value(unitPrice),
-      discount: Value(discount),
       taxRate: Value(taxRate),
       sortOrder: Value(sortOrder),
       isOptional: Value(isOptional),
@@ -2993,7 +2816,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       imagePath: serializer.fromJson<String>(json['imagePath']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
-      discount: serializer.fromJson<double>(json['discount']),
       taxRate: serializer.fromJson<double>(json['taxRate']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isOptional: serializer.fromJson<bool>(json['isOptional']),
@@ -3013,7 +2835,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       'imagePath': serializer.toJson<String>(imagePath),
       'quantity': serializer.toJson<double>(quantity),
       'unitPrice': serializer.toJson<double>(unitPrice),
-      'discount': serializer.toJson<double>(discount),
       'taxRate': serializer.toJson<double>(taxRate),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isOptional': serializer.toJson<bool>(isOptional),
@@ -3031,7 +2852,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     String? imagePath,
     double? quantity,
     double? unitPrice,
-    double? discount,
     double? taxRate,
     int? sortOrder,
     bool? isOptional,
@@ -3046,7 +2866,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     imagePath: imagePath ?? this.imagePath,
     quantity: quantity ?? this.quantity,
     unitPrice: unitPrice ?? this.unitPrice,
-    discount: discount ?? this.discount,
     taxRate: taxRate ?? this.taxRate,
     sortOrder: sortOrder ?? this.sortOrder,
     isOptional: isOptional ?? this.isOptional,
@@ -3067,7 +2886,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
-      discount: data.discount.present ? data.discount.value : this.discount,
       taxRate: data.taxRate.present ? data.taxRate.value : this.taxRate,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       isOptional: data.isOptional.present
@@ -3089,7 +2907,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
           ..write('imagePath: $imagePath, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
-          ..write('discount: $discount, ')
           ..write('taxRate: $taxRate, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isOptional: $isOptional')
@@ -3109,7 +2926,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     imagePath,
     quantity,
     unitPrice,
-    discount,
     taxRate,
     sortOrder,
     isOptional,
@@ -3128,7 +2944,6 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
           other.imagePath == this.imagePath &&
           other.quantity == this.quantity &&
           other.unitPrice == this.unitPrice &&
-          other.discount == this.discount &&
           other.taxRate == this.taxRate &&
           other.sortOrder == this.sortOrder &&
           other.isOptional == this.isOptional);
@@ -3145,7 +2960,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
   final Value<String> imagePath;
   final Value<double> quantity;
   final Value<double> unitPrice;
-  final Value<double> discount;
   final Value<double> taxRate;
   final Value<int> sortOrder;
   final Value<bool> isOptional;
@@ -3160,7 +2974,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     this.imagePath = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
-    this.discount = const Value.absent(),
     this.taxRate = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isOptional = const Value.absent(),
@@ -3176,7 +2989,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     this.imagePath = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
-    this.discount = const Value.absent(),
     this.taxRate = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isOptional = const Value.absent(),
@@ -3193,7 +3005,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     Expression<String>? imagePath,
     Expression<double>? quantity,
     Expression<double>? unitPrice,
-    Expression<double>? discount,
     Expression<double>? taxRate,
     Expression<int>? sortOrder,
     Expression<bool>? isOptional,
@@ -3209,7 +3020,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
       if (imagePath != null) 'image_path': imagePath,
       if (quantity != null) 'quantity': quantity,
       if (unitPrice != null) 'unit_price': unitPrice,
-      if (discount != null) 'discount': discount,
       if (taxRate != null) 'tax_rate': taxRate,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isOptional != null) 'is_optional': isOptional,
@@ -3227,7 +3037,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     Value<String>? imagePath,
     Value<double>? quantity,
     Value<double>? unitPrice,
-    Value<double>? discount,
     Value<double>? taxRate,
     Value<int>? sortOrder,
     Value<bool>? isOptional,
@@ -3243,7 +3052,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
       imagePath: imagePath ?? this.imagePath,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
-      discount: discount ?? this.discount,
       taxRate: taxRate ?? this.taxRate,
       sortOrder: sortOrder ?? this.sortOrder,
       isOptional: isOptional ?? this.isOptional,
@@ -3283,9 +3091,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     if (unitPrice.present) {
       map['unit_price'] = Variable<double>(unitPrice.value);
     }
-    if (discount.present) {
-      map['discount'] = Variable<double>(discount.value);
-    }
     if (taxRate.present) {
       map['tax_rate'] = Variable<double>(taxRate.value);
     }
@@ -3311,7 +3116,6 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
           ..write('imagePath: $imagePath, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
-          ..write('discount: $discount, ')
           ..write('taxRate: $taxRate, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isOptional: $isOptional')
@@ -4529,7 +4333,6 @@ typedef $$ProductsTableCreateCompanionBuilder =
       Value<String> videoLink,
       Value<double> costPrice,
       Value<double> sellingPrice,
-      Value<double> discount,
       Value<double> taxRate,
       Value<int> stock,
       Value<bool> isActive,
@@ -4552,7 +4355,6 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<String> videoLink,
       Value<double> costPrice,
       Value<double> sellingPrice,
-      Value<double> discount,
       Value<double> taxRate,
       Value<int> stock,
       Value<bool> isActive,
@@ -4636,11 +4438,6 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<double> get sellingPrice => $composableBuilder(
     column: $table.sellingPrice,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get discount => $composableBuilder(
-    column: $table.discount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4749,11 +4546,6 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get discount => $composableBuilder(
-    column: $table.discount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<double> get taxRate => $composableBuilder(
     column: $table.taxRate,
     builder: (column) => ColumnOrderings(column),
@@ -4841,9 +4633,6 @@ class $$ProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<double> get discount =>
-      $composableBuilder(column: $table.discount, builder: (column) => column);
-
   GeneratedColumn<double> get taxRate =>
       $composableBuilder(column: $table.taxRate, builder: (column) => column);
 
@@ -4904,7 +4693,6 @@ class $$ProductsTableTableManager
                 Value<String> videoLink = const Value.absent(),
                 Value<double> costPrice = const Value.absent(),
                 Value<double> sellingPrice = const Value.absent(),
-                Value<double> discount = const Value.absent(),
                 Value<double> taxRate = const Value.absent(),
                 Value<int> stock = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
@@ -4925,7 +4713,6 @@ class $$ProductsTableTableManager
                 videoLink: videoLink,
                 costPrice: costPrice,
                 sellingPrice: sellingPrice,
-                discount: discount,
                 taxRate: taxRate,
                 stock: stock,
                 isActive: isActive,
@@ -4948,7 +4735,6 @@ class $$ProductsTableTableManager
                 Value<String> videoLink = const Value.absent(),
                 Value<double> costPrice = const Value.absent(),
                 Value<double> sellingPrice = const Value.absent(),
-                Value<double> discount = const Value.absent(),
                 Value<double> taxRate = const Value.absent(),
                 Value<int> stock = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
@@ -4969,7 +4755,6 @@ class $$ProductsTableTableManager
                 videoLink: videoLink,
                 costPrice: costPrice,
                 sellingPrice: sellingPrice,
-                discount: discount,
                 taxRate: taxRate,
                 stock: stock,
                 isActive: isActive,
@@ -5182,8 +4967,6 @@ typedef $$QuotationsTableCreateCompanionBuilder =
       Value<String> projectName,
       Value<String> salesperson,
       Value<DateTime> quotationDate,
-      Value<DateTime?> expiryDate,
-      Value<QuotationStatus> status,
       Value<double> taxPercent,
       Value<double> deliveryCharges,
       Value<String> notes,
@@ -5200,8 +4983,6 @@ typedef $$QuotationsTableUpdateCompanionBuilder =
       Value<String> projectName,
       Value<String> salesperson,
       Value<DateTime> quotationDate,
-      Value<DateTime?> expiryDate,
-      Value<QuotationStatus> status,
       Value<double> taxPercent,
       Value<double> deliveryCharges,
       Value<String> notes,
@@ -5252,17 +5033,6 @@ class $$QuotationsTableFilterComposer
   ColumnFilters<DateTime> get quotationDate => $composableBuilder(
     column: $table.quotationDate,
     builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get expiryDate => $composableBuilder(
-    column: $table.expiryDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<QuotationStatus, QuotationStatus, String>
-  get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<double> get taxPercent => $composableBuilder(
@@ -5340,16 +5110,6 @@ class $$QuotationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get expiryDate => $composableBuilder(
-    column: $table.expiryDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<double> get taxPercent => $composableBuilder(
     column: $table.taxPercent,
     builder: (column) => ColumnOrderings(column),
@@ -5421,14 +5181,6 @@ class $$QuotationsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get expiryDate => $composableBuilder(
-    column: $table.expiryDate,
-    builder: (column) => column,
-  );
-
-  GeneratedColumnWithTypeConverter<QuotationStatus, String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
   GeneratedColumn<double> get taxPercent => $composableBuilder(
     column: $table.taxPercent,
     builder: (column) => column,
@@ -5492,8 +5244,6 @@ class $$QuotationsTableTableManager
                 Value<String> projectName = const Value.absent(),
                 Value<String> salesperson = const Value.absent(),
                 Value<DateTime> quotationDate = const Value.absent(),
-                Value<DateTime?> expiryDate = const Value.absent(),
-                Value<QuotationStatus> status = const Value.absent(),
                 Value<double> taxPercent = const Value.absent(),
                 Value<double> deliveryCharges = const Value.absent(),
                 Value<String> notes = const Value.absent(),
@@ -5508,8 +5258,6 @@ class $$QuotationsTableTableManager
                 projectName: projectName,
                 salesperson: salesperson,
                 quotationDate: quotationDate,
-                expiryDate: expiryDate,
-                status: status,
                 taxPercent: taxPercent,
                 deliveryCharges: deliveryCharges,
                 notes: notes,
@@ -5526,8 +5274,6 @@ class $$QuotationsTableTableManager
                 Value<String> projectName = const Value.absent(),
                 Value<String> salesperson = const Value.absent(),
                 Value<DateTime> quotationDate = const Value.absent(),
-                Value<DateTime?> expiryDate = const Value.absent(),
-                Value<QuotationStatus> status = const Value.absent(),
                 Value<double> taxPercent = const Value.absent(),
                 Value<double> deliveryCharges = const Value.absent(),
                 Value<String> notes = const Value.absent(),
@@ -5542,8 +5288,6 @@ class $$QuotationsTableTableManager
                 projectName: projectName,
                 salesperson: salesperson,
                 quotationDate: quotationDate,
-                expiryDate: expiryDate,
-                status: status,
                 taxPercent: taxPercent,
                 deliveryCharges: deliveryCharges,
                 notes: notes,
@@ -5585,7 +5329,6 @@ typedef $$QuotationItemsTableCreateCompanionBuilder =
       Value<String> imagePath,
       Value<double> quantity,
       Value<double> unitPrice,
-      Value<double> discount,
       Value<double> taxRate,
       Value<int> sortOrder,
       Value<bool> isOptional,
@@ -5602,7 +5345,6 @@ typedef $$QuotationItemsTableUpdateCompanionBuilder =
       Value<String> imagePath,
       Value<double> quantity,
       Value<double> unitPrice,
-      Value<double> discount,
       Value<double> taxRate,
       Value<int> sortOrder,
       Value<bool> isOptional,
@@ -5664,11 +5406,6 @@ class $$QuotationItemsTableFilterComposer
 
   ColumnFilters<double> get unitPrice => $composableBuilder(
     column: $table.unitPrice,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get discount => $composableBuilder(
-    column: $table.discount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5747,11 +5484,6 @@ class $$QuotationItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get discount => $composableBuilder(
-    column: $table.discount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<double> get taxRate => $composableBuilder(
     column: $table.taxRate,
     builder: (column) => ColumnOrderings(column),
@@ -5811,9 +5543,6 @@ class $$QuotationItemsTableAnnotationComposer
   GeneratedColumn<double> get unitPrice =>
       $composableBuilder(column: $table.unitPrice, builder: (column) => column);
 
-  GeneratedColumn<double> get discount =>
-      $composableBuilder(column: $table.discount, builder: (column) => column);
-
   GeneratedColumn<double> get taxRate =>
       $composableBuilder(column: $table.taxRate, builder: (column) => column);
 
@@ -5869,7 +5598,6 @@ class $$QuotationItemsTableTableManager
                 Value<String> imagePath = const Value.absent(),
                 Value<double> quantity = const Value.absent(),
                 Value<double> unitPrice = const Value.absent(),
-                Value<double> discount = const Value.absent(),
                 Value<double> taxRate = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isOptional = const Value.absent(),
@@ -5884,7 +5612,6 @@ class $$QuotationItemsTableTableManager
                 imagePath: imagePath,
                 quantity: quantity,
                 unitPrice: unitPrice,
-                discount: discount,
                 taxRate: taxRate,
                 sortOrder: sortOrder,
                 isOptional: isOptional,
@@ -5901,7 +5628,6 @@ class $$QuotationItemsTableTableManager
                 Value<String> imagePath = const Value.absent(),
                 Value<double> quantity = const Value.absent(),
                 Value<double> unitPrice = const Value.absent(),
-                Value<double> discount = const Value.absent(),
                 Value<double> taxRate = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isOptional = const Value.absent(),
@@ -5916,7 +5642,6 @@ class $$QuotationItemsTableTableManager
                 imagePath: imagePath,
                 quantity: quantity,
                 unitPrice: unitPrice,
-                discount: discount,
                 taxRate: taxRate,
                 sortOrder: sortOrder,
                 isOptional: isOptional,

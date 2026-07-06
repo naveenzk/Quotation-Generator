@@ -28,7 +28,6 @@ class BuilderItem {
     required this.imagePath,
     this.quantity = 1,
     this.unitPrice = 0,
-    this.discount = 0,
     this.taxRate = 0,
     this.isOptional = false,
   });
@@ -41,11 +40,10 @@ class BuilderItem {
   String imagePath;
   double quantity;
   double unitPrice;
-  double discount;
   double taxRate;
   bool isOptional;
 
-  double get lineTotal => quantity * unitPrice * (1 - discount / 100);
+  double get lineTotal => quantity * unitPrice;
 
   factory BuilderItem.fromProduct(ProductDetails details) {
     final p = details.product;
@@ -65,7 +63,6 @@ class BuilderItem {
       imagePath: details.primaryImage ?? '',
       quantity: 1,
       unitPrice: p.sellingPrice,
-      discount: p.discount,
       taxRate: p.taxRate,
     );
   }
@@ -79,7 +76,6 @@ class BuilderItem {
         imagePath: row.imagePath,
         quantity: row.quantity,
         unitPrice: row.unitPrice,
-        discount: row.discount,
         taxRate: row.taxRate,
         isOptional: row.isOptional,
       );
@@ -247,7 +243,6 @@ class _QuotationBuilderScreenState
           imagePath: _items[i].imagePath,
           quantity: _items[i].quantity,
           unitPrice: _items[i].unitPrice,
-          discount: _items[i].discount,
           taxRate: _items[i].taxRate,
           sortOrder: i,
           isOptional: _items[i].isOptional,
@@ -300,7 +295,6 @@ class _QuotationBuilderScreenState
           imagePath: Value(item.imagePath),
           quantity: Value(item.quantity),
           unitPrice: Value(item.unitPrice),
-          discount: Value(item.discount),
           taxRate: Value(item.taxRate),
           isOptional: Value(item.isOptional),
         ),
@@ -863,10 +857,6 @@ class _QuotationBuilderScreenState
                     child: Text('Unit Price',
                         style: _th, textAlign: TextAlign.right)),
                 SizedBox(
-                    width: 70,
-                    child: Text('Disc %',
-                        style: _th, textAlign: TextAlign.right)),
-                SizedBox(
                     width: 44,
                     child: Text('Opt.',
                         style: _th, textAlign: TextAlign.center)),
@@ -1111,14 +1101,12 @@ class _ItemRow extends StatefulWidget {
 class _ItemRowState extends State<_ItemRow> {
   late final TextEditingController _qty;
   late final TextEditingController _price;
-  late final TextEditingController _disc;
 
   @override
   void initState() {
     super.initState();
     _qty = TextEditingController(text: _fmt(widget.item.quantity));
     _price = TextEditingController(text: _fmt(widget.item.unitPrice));
-    _disc = TextEditingController(text: _fmt(widget.item.discount));
   }
 
   String _fmt(double v) =>
@@ -1128,7 +1116,6 @@ class _ItemRowState extends State<_ItemRow> {
   void dispose() {
     _qty.dispose();
     _price.dispose();
-    _disc.dispose();
     super.dispose();
   }
 
@@ -1217,25 +1204,6 @@ class _ItemRowState extends State<_ItemRow> {
                         EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
                 onChanged: (v) {
                   widget.item.unitPrice = double.tryParse(v) ?? 0;
-                  widget.onChanged();
-                },
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 70,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: TextField(
-                controller: _disc,
-                textAlign: TextAlign.right,
-                decoration: const InputDecoration(
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
-                onChanged: (v) {
-                  widget.item.discount =
-                      (double.tryParse(v) ?? 0).clamp(0, 100);
                   widget.onChanged();
                 },
               ),

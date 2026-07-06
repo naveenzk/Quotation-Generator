@@ -228,7 +228,6 @@ class ProductRepository {
                     warranty: Value(p.warranty),
                     costPrice: Value(p.costPrice),
                     sellingPrice: Value(p.sellingPrice),
-                    discount: Value(p.discount),
                     taxRate: Value(p.taxRate),
                     stock: Value(p.stock),
                     isActive: Value(p.isActive),

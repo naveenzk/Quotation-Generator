@@ -133,7 +133,8 @@ class PdfService {
       QuotationDetails d, CompanyInfo company, pw.MemoryImage? logo) {
     final q = d.quotation;
 
-    pw.Widget metaRow(String label, String value) {
+    pw.Widget? metaRow(String label, String value) {
+      if (value.trim().isEmpty) return null;
       return pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 1.6),
         child: pw.Row(
@@ -190,7 +191,7 @@ class PdfService {
                     metaRow('Date:', _dateFormat.format(q.quotationDate)),
                     metaRow('Client Name:', q.customerName),
                     metaRow('Project Name:', q.projectName),
-                  ],
+                  ].whereType<pw.Widget>().toList(),
                 ),
               ),
             ),
@@ -320,8 +321,7 @@ class PdfService {
   }
 
   pw.Widget _itemBlock(QuotationItem item, int sno, pw.MemoryImage? image) {
-    final lineTotal =
-        item.quantity * item.unitPrice * (1 - item.discount / 100);
+    final lineTotal = item.quantity * item.unitPrice;
 
     final allLines = item.description
         .split('\n')

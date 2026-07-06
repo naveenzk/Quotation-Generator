@@ -47,7 +47,6 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
   late final TextEditingController _videoLink;
   late final TextEditingController _warranty;
   late final TextEditingController _sellingPrice;
-  late final TextEditingController _discount;
 
   int? _categoryId;
   bool _saving = false;
@@ -75,8 +74,6 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
     _warranty = TextEditingController(text: p?.warranty ?? '');
     _sellingPrice = TextEditingController(
         text: p == null ? '' : p.sellingPrice.toString());
-    _discount =
-        TextEditingController(text: p == null ? '0' : p.discount.toString());
     _categoryId = p?.categoryId;
     _existingImages =
         List<ProductImage>.from(widget.existing?.images ?? const []);
@@ -86,7 +83,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
   void dispose() {
     for (final c in [
       _code, _name, _description, _dimensions, _videoLink, _warranty,
-      _sellingPrice, _discount,
+      _sellingPrice,
     ]) {
       c.dispose();
     }
@@ -123,7 +120,6 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
       videoLink: Value(_videoLink.text.trim()),
       warranty: Value(_warranty.text.trim()),
       sellingPrice: Value(double.tryParse(_sellingPrice.text.trim()) ?? 0),
-      discount: Value(double.tryParse(_discount.text.trim()) ?? 0),
     );
 
     final repo = ref.read(productRepositoryProvider);
@@ -240,7 +236,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
                       hintText: 'https://…',
                       helperText: 'Shown on the quotation as a clickable '
                           '"Video Link: Click Here", right under the '
-                          'description and above warranty',
+                          'description',
                     ),
                     keyboardType: TextInputType.url,
                     validator: (v) => Validators.url(v),
@@ -261,22 +257,13 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
                     ),
                   ]),
                   const SizedBox(height: 10),
-                  row([
-                    TextFormField(
-                      controller: _sellingPrice,
-                      decoration: const InputDecoration(
-                          labelText: 'Selling Price *'),
-                      validator: (v) => Validators.nonNegativeNumber(v,
-                          field: 'Selling price'),
-                    ),
-                    TextFormField(
-                      controller: _discount,
-                      decoration: const InputDecoration(
-                          labelText: 'Discount %'),
-                      validator: (v) =>
-                          Validators.percent(v, field: 'Discount'),
-                    ),
-                  ]),
+                  TextFormField(
+                    controller: _sellingPrice,
+                    decoration:
+                        const InputDecoration(labelText: 'Selling Price *'),
+                    validator: (v) =>
+                        Validators.nonNegativeNumber(v, field: 'Selling price'),
+                  ),
                   const SizedBox(height: 14),
                   const Text('Images',
                       style: TextStyle(

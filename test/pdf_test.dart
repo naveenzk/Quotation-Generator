@@ -47,7 +47,6 @@ void main() {
           imagePath: '',
           quantity: qty,
           unitPrice: price,
-          discount: 0,
           taxRate: 0,
           sortOrder: id - 1,
           isOptional: optional,

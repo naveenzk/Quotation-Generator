@@ -144,8 +144,7 @@ class ExcelExportService {
 
         var sno = 1;
         for (final item in details.items) {
-          final lineTotal =
-              item.quantity * item.unitPrice * (1 - item.discount / 100);
+          final lineTotal = item.quantity * item.unitPrice;
 
           if (item.isOptional) {
             put(r, _cSno, 'OPTION', redBold);

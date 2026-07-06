@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
-import '../../data/database/app_database.dart';
 import '../../data/repositories/quotation_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../shared/widgets/common.dart';

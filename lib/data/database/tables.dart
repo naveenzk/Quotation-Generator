@@ -25,7 +25,6 @@ class Products extends Table {
   TextColumn get videoLink => text().withDefault(const Constant(''))();
   RealColumn get costPrice => real().withDefault(const Constant(0))();
   RealColumn get sellingPrice => real().withDefault(const Constant(0))();
-  RealColumn get discount => real().withDefault(const Constant(0))();
   RealColumn get taxRate => real().withDefault(const Constant(0))();
   IntColumn get stock => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
@@ -77,7 +76,6 @@ class QuotationItems extends Table {
   TextColumn get imagePath => text().withDefault(const Constant(''))();
   RealColumn get quantity => real().withDefault(const Constant(1))();
   RealColumn get unitPrice => real().withDefault(const Constant(0))();
-  RealColumn get discount => real().withDefault(const Constant(0))();
   RealColumn get taxRate => real().withDefault(const Constant(0))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 

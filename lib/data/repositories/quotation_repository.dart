@@ -13,18 +13,12 @@ class QuotationDetails {
   final Quotation quotation;
   final List<QuotationItem> items;
 
-  double get subtotal => items.fold(
-      0, (sum, i) => sum + _lineTotal(i.quantity, i.unitPrice, i.discount));
-
-  double get totalDiscount => items.fold(
-      0, (sum, i) => sum + i.quantity * i.unitPrice * (i.discount / 100));
+  double get subtotal =>
+      items.fold(0, (sum, i) => sum + i.quantity * i.unitPrice);
 
   double get taxAmount => subtotal * (quotation.taxPercent / 100);
 
   double get grandTotal => subtotal + taxAmount + quotation.deliveryCharges;
-
-  static double _lineTotal(double qty, double price, double discountPct) =>
-      qty * price * (1 - discountPct / 100);
 }
 
 /// Summary row for list views (avoids loading all items).
@@ -113,9 +107,7 @@ class QuotationRepository {
       return rows.map((q) {
         final qItems = byQuotation[q.id] ?? const <QuotationItem>[];
         final subtotal = qItems.fold<double>(
-            0,
-            (sum, i) =>
-                sum + i.quantity * i.unitPrice * (1 - i.discount / 100));
+            0, (sum, i) => sum + i.quantity * i.unitPrice);
         final total =
             subtotal * (1 + q.taxPercent / 100) + q.deliveryCharges;
         return QuotationSummary(
@@ -224,7 +216,6 @@ class QuotationRepository {
                   imagePath: Value(item.imagePath),
                   quantity: Value(item.quantity),
                   unitPrice: Value(item.unitPrice),
-                  discount: Value(item.discount),
                   taxRate: Value(item.taxRate),
                   sortOrder: Value(item.sortOrder),
                   isOptional: Value(item.isOptional),
