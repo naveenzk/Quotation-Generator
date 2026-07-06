@@ -171,7 +171,7 @@ class _ProductCard extends ConsumerWidget {
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.black54,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text('${details.images.length} photos',
                           style: const TextStyle(

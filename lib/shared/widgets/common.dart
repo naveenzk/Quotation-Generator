@@ -186,7 +186,7 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Status chip with semantic colors.
+/// Status tag with semantic colors.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.label, required this.color});
 
@@ -196,14 +196,18 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Text(label,
+      child: Text(label.toUpperCase(),
           style: TextStyle(
-              fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+              color: color)),
     );
   }
 }

@@ -13,14 +13,10 @@ class QuotationDetails {
   final Quotation quotation;
   final List<QuotationItem> items;
 
-  /// Items that count toward totals (optional items are excluded).
-  Iterable<QuotationItem> get billableItems =>
-      items.where((i) => !i.isOptional);
-
-  double get subtotal => billableItems.fold(
+  double get subtotal => items.fold(
       0, (sum, i) => sum + _lineTotal(i.quantity, i.unitPrice, i.discount));
 
-  double get totalDiscount => billableItems.fold(
+  double get totalDiscount => items.fold(
       0, (sum, i) => sum + i.quantity * i.unitPrice * (i.discount / 100));
 
   double get taxAmount => subtotal * (quotation.taxPercent / 100);
@@ -120,7 +116,7 @@ class QuotationRepository {
       }
       return rows.map((q) {
         final qItems = byQuotation[q.id] ?? const <QuotationItem>[];
-        final subtotal = qItems.where((i) => !i.isOptional).fold<double>(
+        final subtotal = qItems.fold<double>(
             0,
             (sum, i) =>
                 sum + i.quantity * i.unitPrice * (1 - i.discount / 100));

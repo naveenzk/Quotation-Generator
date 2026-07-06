@@ -204,9 +204,8 @@ class _QuotationBuilderScreenState
   static String _trimZero(double v) =>
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
-  double get _subtotal => _items
-      .where((i) => !i.isOptional)
-      .fold(0, (sum, i) => sum + i.lineTotal);
+  double get _subtotal =>
+      _items.fold(0, (sum, i) => sum + i.lineTotal);
   double get _taxPercent => double.tryParse(_taxCtrl.text) ?? 0;
   double get _delivery => double.tryParse(_deliveryCtrl.text) ?? 0;
   double get _taxAmount => _subtotal * _taxPercent / 100;
@@ -515,16 +514,35 @@ class _QuotationBuilderScreenState
             label: const Text('Preview'),
           ),
           const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: _items.isEmpty ? null : _exportPdf,
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-            label: const Text('Generate PDF'),
-          ),
-          const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: _items.isEmpty ? null : _exportExcel,
-            icon: const Icon(Icons.table_view_outlined, size: 18),
-            label: const Text('Export Excel'),
+          PopupMenuButton<String>(
+            tooltip: 'Export',
+            enabled: _items.isNotEmpty,
+            onSelected: (v) => v == 'pdf' ? _exportPdf() : _exportExcel(),
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'pdf',
+                child: ListTile(
+                  leading: Icon(Icons.picture_as_pdf_outlined),
+                  title: Text('Export as PDF'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+              PopupMenuItem(
+                value: 'excel',
+                child: ListTile(
+                  leading: Icon(Icons.table_view_outlined),
+                  title: Text('Export as Excel'),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ],
+            child: IgnorePointer(
+              child: OutlinedButton.icon(
+                onPressed: _items.isEmpty ? null : () {},
+                icon: const Icon(Icons.file_download_outlined, size: 18),
+                label: const Text('Export'),
+              ),
+            ),
           ),
           const SizedBox(width: 10),
           OutlinedButton.icon(
@@ -626,9 +644,11 @@ class _QuotationBuilderScreenState
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Material(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius:
+                                BorderRadius.circular(AppTheme.radiusSmall),
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius:
+                                  BorderRadius.circular(AppTheme.radiusSmall),
                               onDoubleTap: () => _addProduct(d),
                               child: Padding(
                                 padding: const EdgeInsets.all(8),
@@ -1208,6 +1228,7 @@ class _ItemRowState extends State<_ItemRow> {
               padding: const EdgeInsets.only(right: 8),
               child: TextField(
                 controller: _qty,
+                enabled: !item.isOptional,
                 textAlign: TextAlign.center,
                 decoration: const InputDecoration(
                     isDense: true,
@@ -1261,11 +1282,16 @@ class _ItemRowState extends State<_ItemRow> {
             width: 44,
             child: Tooltip(
               message: 'Optional item — shown on the PDF with a red '
-                  'OPTION marker and excluded from totals',
+                  'OPTION marker; quantity is disabled and only the '
+                  'price is shown',
               child: Checkbox(
                 value: item.isOptional,
                 onChanged: (v) {
                   widget.item.isOptional = v ?? false;
+                  if (widget.item.isOptional) {
+                    widget.item.quantity = 1;
+                    _qty.text = _fmt(1);
+                  }
                   widget.onChanged();
                 },
               ),
@@ -1275,7 +1301,7 @@ class _ItemRowState extends State<_ItemRow> {
             width: 96,
             child: Text(
               item.isOptional
-                  ? '—'
+                  ? Formatters.money(item.unitPrice, symbol: widget.currency)
                   : Formatters.money(item.lineTotal,
                       symbol: widget.currency),
               textAlign: TextAlign.right,

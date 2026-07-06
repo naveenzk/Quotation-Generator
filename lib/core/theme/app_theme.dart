@@ -13,7 +13,8 @@ abstract final class AppTheme {
   static const Color textPrimary = Color(0xFF1E1E24);
   static const Color textSecondary = Color(0xFF6B6B76);
 
-  static const double radius = 12;
+  static const double radius = 8;
+  static const double radiusSmall = 6;
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
@@ -68,7 +69,7 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: background,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radius),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -76,9 +77,9 @@ abstract final class AppTheme {
           backgroundColor: accent,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(radiusSmall),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -86,9 +87,9 @@ abstract final class AppTheme {
           foregroundColor: accent,
           side: const BorderSide(color: border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(radiusSmall),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -100,19 +101,19 @@ abstract final class AppTheme {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(radiusSmall),
           borderSide: const BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(radiusSmall),
           borderSide: const BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(radiusSmall),
           borderSide: const BorderSide(color: accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(radiusSmall),
           borderSide: BorderSide(color: base.colorScheme.error),
         ),
       ),
@@ -131,7 +132,7 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(radiusSmall),
         ),
       ),
       dataTableTheme: DataTableThemeData(
@@ -147,7 +148,7 @@ abstract final class AppTheme {
         backgroundColor: surfaceGrey,
         side: const BorderSide(color: border),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(radiusSmall),
         ),
       ),
     );

@@ -36,6 +36,10 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(quotationItems, quotationItems.isOptional);
           }
           if (from < 3) {
+            // Drop the old customer_id index first — alterTable() below
+            // would otherwise try to recreate it against the new table,
+            // which no longer has that column.
+            await customStatement('DROP INDEX IF EXISTS idx_quotations_customer');
             // Replace the customers table + FK with a plain text name on
             // the quotation itself — customers are no longer a managed
             // entity, just typed in per quotation.

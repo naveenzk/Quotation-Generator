@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/about/about_screen.dart';
 import '../../features/categories/categories_screen.dart';
-import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/products/products_screen.dart';
 import '../../features/quotations/quotation_builder_screen.dart';
 import '../../features/quotations/quotations_screen.dart';
@@ -12,15 +10,11 @@ import '../../features/shell/app_shell.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/dashboard',
+    initialLocation: '/quotations',
     routes: [
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: [
-          GoRoute(
-            path: '/dashboard',
-            builder: (context, state) => const DashboardScreen(),
-          ),
           GoRoute(
             path: '/furniture',
             builder: (context, state) => const ProductsScreen(),
@@ -50,10 +44,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsScreen(),
-          ),
-          GoRoute(
-            path: '/about',
-            builder: (context, state) => const AboutScreen(),
           ),
         ],
       ),
