@@ -1,0 +1,260 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+
+/// Standard page scaffold with title, actions and padded body.
+class PageScaffold extends StatelessWidget {
+  const PageScaffold({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+    required this.body,
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 24, 28, 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            fontSize: 24, fontWeight: FontWeight.w700)),
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(subtitle!,
+                            style: const TextStyle(
+                                fontSize: 13,
+                                color: AppTheme.textSecondary)),
+                      ),
+                  ],
+                ),
+              ),
+              ...actions,
+            ],
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
+            child: body,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Debounced search field used on list screens.
+class SearchField extends StatelessWidget {
+  const SearchField({
+    super.key,
+    required this.hint,
+    required this.onChanged,
+    this.controller,
+    this.width = 320,
+  });
+
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final TextEditingController? controller;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixIcon: const Icon(Icons.search, size: 20),
+          isDense: true,
+        ),
+      ),
+    );
+  }
+}
+
+/// Displays a stored image file with graceful fallback.
+class StoredImage extends StatelessWidget {
+  const StoredImage({
+    super.key,
+    required this.path,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.borderRadius,
+    this.fallbackIcon = Icons.chair_outlined,
+  });
+
+  final String? path;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final BorderRadius? borderRadius;
+  final IconData fallbackIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fallback() => Container(
+          width: width,
+          height: height,
+          color: AppTheme.surfaceGrey,
+          alignment: Alignment.center,
+          child: Icon(fallbackIcon,
+              color: AppTheme.textSecondary,
+              size: (height ?? 48) * 0.45),
+        );
+
+    Widget child;
+    if (path == null || path!.isEmpty || !File(path!).existsSync()) {
+      child = fallback();
+    } else {
+      child = Image.file(
+        File(path!),
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (a, b, c) => fallback(),
+      );
+    }
+
+    if (borderRadius != null) {
+      child = ClipRRect(borderRadius: borderRadius!, child: child);
+    }
+    return child;
+  }
+}
+
+/// Empty-state placeholder for lists.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.message,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 56, color: AppTheme.border),
+          const SizedBox(height: 12),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w600)),
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(message!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 13, color: AppTheme.textSecondary)),
+            ),
+          if (action != null)
+            Padding(padding: const EdgeInsets.only(top: 16), child: action!),
+        ],
+      ),
+    );
+  }
+}
+
+/// Status chip with semantic colors.
+class StatusChip extends StatelessWidget {
+  const StatusChip({super.key, required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+    );
+  }
+}
+
+/// Snackbar helpers.
+void showSuccess(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      backgroundColor: const Color(0xFF2E7D32),
+    ));
+}
+
+void showError(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      backgroundColor: const Color(0xFFC62828),
+    ));
+}
+
+/// Confirmation dialog; resolves to true when confirmed.
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String confirmLabel = 'Delete',
+  bool destructive = true,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: destructive
+              ? FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error)
+              : null,
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}

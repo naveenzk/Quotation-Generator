@@ -1,0 +1,773 @@
+[
+  {
+    "sheet": "Star - B",
+    "code": "Star - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Fixed Lumbar support",
+      "High density foam",
+      "Fixed arms",
+      "Normal mechanism with one position locking",
+      "Black (Gas lift)",
+      "Black PP (Frame finish)",
+      "Nylon (Base finish) and Black PU castors",
+      "Warranty 5 Years",
+      "Size: 640*680*950-1050"
+    ],
+    "unit_price": 32000,
+    "size": "640*680*950-1050",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Star_-_B_0.png",
+      "_extract/images/Star_-_B_1.jpg",
+      "_extract/images/Star_-_B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Star - C",
+    "code": "Star - C",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Sled Base",
+      "Fixed lumbar support",
+      "High density foam",
+      "Black PP (Frame finish)",
+      "Black (Base finish) with armrest",
+      "Warranty 5 Years",
+      "Size: 640*680*960"
+    ],
+    "unit_price": 28000,
+    "size": "640*680*960",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Star_-_C_0.png",
+      "_extract/images/Star_-_C_1.jpg",
+      "_extract/images/Star_-_C_2.png"
+    ]
+  },
+  {
+    "sheet": "Saturn - C",
+    "code": "Saturn - C",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Sled Base",
+      "Adjustable lumbar support",
+      "Molded foam",
+      "Nylon (Frame finish)",
+      "Chrome (Base finish) with armrest",
+      "Warranty 5 Years",
+      "Size: 570*620*1000"
+    ],
+    "unit_price": 0,
+    "size": "570*620*1000",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Saturn_-_C_0.png",
+      "_extract/images/Saturn_-_C_1.png",
+      "_extract/images/Saturn_-_C_2.jpg"
+    ]
+  },
+  {
+    "sheet": "285 - B",
+    "code": "285 - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Wire-control mechanism",
+      "Fixed arms",
+      "Normal mechanism with one position locking",
+      "Black (Gas lift)",
+      "Black PP (Frame finish)",
+      "Black Nylon (Base finish) and Black PU castors",
+      "Warranty 5 Years",
+      "Size: 570*590*890-955"
+    ],
+    "unit_price": 0,
+    "size": "570*590*890-955",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/285_-_B_0.png",
+      "_extract/images/285_-_B_1.jpg",
+      "_extract/images/285_-_B_2.png"
+    ]
+  },
+  {
+    "sheet": "Amor - B",
+    "code": "Amor - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Adjustable Lumbar",
+      "Molded foam",
+      "2D adjustable arms",
+      "Normal mechanism with one position locking",
+      "Black gas lift",
+      "Nylon (Frame finish)",
+      "Nylon (Base finish) and Black PU castors",
+      "Warranty 5 Years",
+      "Size: 670.5*690.5*1000-1100"
+    ],
+    "unit_price": 0,
+    "size": "670.5*690.5*1000-1100",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Amor_-_B_0.png",
+      "_extract/images/Amor_-_B_1.png",
+      "_extract/images/Amor_-_B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Amor - C",
+    "code": "Amor - C",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Sled Base",
+      "Molded foam",
+      "Nylon (Frame finish)",
+      "Chrome (Base finish) with armrest",
+      "Warranty 5 Years",
+      "Size: 600*620*940"
+    ],
+    "unit_price": 0,
+    "size": "600*620*940",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Amor_-_C_0.png",
+      "_extract/images/Amor_-_C_1.jpg",
+      "_extract/images/Amor_-_C_2.png"
+    ]
+  },
+  {
+    "sheet": "CH-203B-LP",
+    "code": "2203B SERIES CHINA",
+    "category": "TASK CHAIR",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Adjustable Lumbar",
+      "Molded foam",
+      "Fully adjustable arms",
+      "Multi-functional mechanism with 3 pisition locking",
+      "Nylon frame",
+      "Black gas lift",
+      "Nylon base and Black PU castors",
+      "Warranty 5 Years",
+      "Size: 670*730*100-110"
+    ],
+    "unit_price": 0,
+    "size": "670*730*100-110",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/CH-203B-LP_0.png",
+      "_extract/images/CH-203B-LP_1.jpg",
+      "_extract/images/CH-203B-LP_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Strings - B",
+    "code": "Strings - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back with Mesh Cover",
+      "Molded foam",
+      "Fully adjustable arms",
+      "Auto-mechanism with 4 pisition locking",
+      "Adjustable Seat Depth",
+      "Black gas lift",
+      "Nylon (Base finish)",
+      "All Black Finish",
+      "PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 690*655*995-1095"
+    ],
+    "unit_price": 62000,
+    "size": "690*655*995-1095",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Strings_-_B_0.png",
+      "_extract/images/Strings_-_B_1.jpg",
+      "_extract/images/Strings_-_B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Myst - A",
+    "code": "Myst - A",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Mesh Cover",
+      "High back with adjustable pillow",
+      "Molded foam",
+      "Fully adjustable arms",
+      "Multi-functional mechanism with 4 position locking",
+      "Adjustable lumbar and seat depth",
+      "Chrome (Gas lift)",
+      "All Black Finish",
+      "Aluminium (Base finish) and PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 670*715*1180-1265"
+    ],
+    "unit_price": 90000,
+    "size": "670*715*1180-1265",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Myst_-_A_0.png",
+      "_extract/images/Myst_-_A_1.png",
+      "_extract/images/Myst_-_A_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Myst - C",
+    "code": "Myst - C",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Mesh Cover",
+      "Sled Base",
+      "Adjustable lumbar",
+      "All Black Finish",
+      "Molded foam",
+      "Chrome (Base finish)",
+      "Warranty 5 Years",
+      "Size: 590*635*990"
+    ],
+    "unit_price": 58000,
+    "size": "590*635*990",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Myst_-_C_0.jpg",
+      "_extract/images/Myst_-_C_1.png",
+      "_extract/images/Myst_-_C_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Grant - A",
+    "code": "Grant - A",
+    "category": "EXECUTIVE CHAIR",
+    "desc_lines": [
+      "Leather High Back with Pillow",
+      "Black PU cover",
+      "High density foam",
+      "Multi-functional mechaism with 3 postion locking",
+      "Chrome gas lift",
+      "Aluminium base",
+      "PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 650*720*1015-1095"
+    ],
+    "unit_price": 50000,
+    "size": "650*720*1015-1095",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Grant_-_A_0.png",
+      "_extract/images/Grant_-_A_1.jpg",
+      "_extract/images/Grant_-_A_2.png"
+    ]
+  },
+  {
+    "sheet": "Grant - B",
+    "code": "Grant - B",
+    "category": "EXECUTIVE SIDE CHAIR",
+    "desc_lines": [
+      "Leather Medium Back",
+      "Black PU cover",
+      "High density foam",
+      "Multi-functional mechaism with 3 postion locking",
+      "Chrome gas lift",
+      "Aluminium base",
+      "PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 680*690*960-1045"
+    ],
+    "unit_price": 43000,
+    "size": "680*690*960-1045",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Grant_-_B_0.png",
+      "_extract/images/Grant_-_B_1.jpg",
+      "_extract/images/Grant_-_B_2.png"
+    ]
+  },
+  {
+    "sheet": "CH-255A",
+    "code": "255A SERIES CHINA",
+    "category": "EXECUTIVE CHAIR",
+    "desc_lines": [
+      "Leather High Back with Pillow",
+      "Black PU cover",
+      "High density foam",
+      "Multi-functional mechaism with 3 postion locking",
+      "Chrome gas lift",
+      "Aluminium base",
+      "PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 710*700*1235~1330"
+    ],
+    "unit_price": 60000,
+    "size": "710*700*1235~1330",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/CH-255A_0.png",
+      "_extract/images/CH-255A_1.jpg",
+      "_extract/images/CH-255A_2.jpg"
+    ]
+  },
+  {
+    "sheet": "CH-255B",
+    "code": "255B SERIES CHINA",
+    "category": "EXECUTIVE SIDE CHAIR",
+    "desc_lines": [
+      "Leather Medium Back",
+      "Black PU cover",
+      "High density foam",
+      "Multi-functional mechaism with 3 postion locking",
+      "Chrome gas lift",
+      "Aluminium base",
+      "PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 710*700*1080~1175"
+    ],
+    "unit_price": 58000,
+    "size": "710*700*1080~1175",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/CH-255B_0.png",
+      "_extract/images/CH-255B_1.jpg",
+      "_extract/images/CH-255B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Merry - A",
+    "code": "Merry - A",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "High back with adjustable headrest",
+      "Mesh Cover",
+      "Molded foam",
+      "Fully adjustable PU arms",
+      "Wight-sensitive mechanism with 4 pisition locking",
+      "Invisible adjustable lumbar support",
+      "Black Frame & Base",
+      "Warranty 12 Years",
+      "Size: 670*630*1150-1250"
+    ],
+    "unit_price": 0,
+    "size": "670*630*1150-1250",
+    "warranty": "Warranty 12 Years",
+    "images": [
+      "_extract/images/Merry_-_A_0.png",
+      "_extract/images/Merry_-_A_1.jpg",
+      "_extract/images/Merry_-_A_2.png"
+    ]
+  },
+  {
+    "sheet": "Saint - A",
+    "code": "Saint - A",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "High back with adjustable headrest, Mesh cover",
+      "Molded foam",
+      "Fully adjustable PU arms",
+      "Auto-mechanism with 4 pisition locking",
+      "Adjustable seat depth",
+      "PU soft adjustable lumbar support",
+      "KGS black (Gas lift)",
+      "White (Frame finish), Blue (Mesh/Fabric)",
+      "Aluminum (Base finish) and PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 670*630*1150-1250"
+    ],
+    "unit_price": 55000,
+    "size": "670*630*1150-1250",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Saint_-_A_0.png",
+      "_extract/images/Saint_-_A_1.jpg",
+      "_extract/images/Saint_-_A_2.png"
+    ]
+  },
+  {
+    "sheet": "Prestige - A",
+    "code": "Prestige - A",
+    "category": "LEATHER CHAIR",
+    "desc_lines": [
+      "High back chair",
+      "PU Upholstered",
+      "Molded form for the seat and back",
+      "Suspended aluminum fixed armrest",
+      "Germany bock wire control mechanism, 3 position locking",
+      "Slide seating",
+      "Black gas lift, aluminum base",
+      "Black finish",
+      "Warranty 5 Years",
+      "Size : 653 x 627 x 1205"
+    ],
+    "unit_price": 0,
+    "size": "653 x 627 x 1205",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Prestige_-_A_0.png",
+      "_extract/images/Prestige_-_A_1.png"
+    ]
+  },
+  {
+    "sheet": "Saturn - A",
+    "code": "Saturn - A",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Headrest:Adjustable PU headrest",
+      "Frame: Black plastic+ glass fiber frame",
+      "Back: Adjustable lumbar support",
+      "Arm: adjustable armrest with PU covered",
+      "Foam: Good quality molded foam",
+      "Mechanism: 3 lock position locking .",
+      "Gas lift:Black Class-3 gas lift",
+      "Base: nylon base+60mmPU caster",
+      "Warranty 5 Years",
+      "645*695*1185-1285"
+    ],
+    "unit_price": 52000,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Saturn_-_A_0.png",
+      "_extract/images/Saturn_-_A_1.jpg",
+      "_extract/images/Saturn_-_A_2.png"
+    ]
+  },
+  {
+    "sheet": "Saturn - B",
+    "code": "Saturn - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Black glass fiber frame",
+      "Adjustable lumber support",
+      "Adjustable armrest",
+      "Moulded foam",
+      "3 positiion lock mechanism",
+      "100#4 chromem gaslift",
+      "Chrome base",
+      "Nylonn caster",
+      "Warranty 5 Years",
+      "645*695*995-1090"
+    ],
+    "unit_price": 50000,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Saturn_-_B_0.png",
+      "_extract/images/Saturn_-_B_1.jpg",
+      "_extract/images/Saturn_-_B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Spark - B",
+    "code": "Spark - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Black PP frame",
+      "40 high density foam",
+      "Simple function mechanism",
+      "T shape fixed PP armrest",
+      "#100mm black gaslift",
+      "#320 nylone base",
+      "50mm black casters",
+      "Warranty 5 Years",
+      "615*590*920-1020"
+    ],
+    "unit_price": 30000,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Spark_-_B_0.png",
+      "_extract/images/Spark_-_B_1.jpg",
+      "_extract/images/Spark_-_B_2.png"
+    ]
+  },
+  {
+    "sheet": "Spark - C",
+    "code": "Spark - C",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Black PP frame",
+      "40 high density foam",
+      "PP fixed armrest",
+      "25 tube 1.8mm black painted bow frame",
+      "Warranty 5 Years",
+      "615*590*920-1020"
+    ],
+    "unit_price": 26000,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Spark_-_C_0.png",
+      "_extract/images/Spark_-_C_1.jpg",
+      "_extract/images/Spark_-_C_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Clara - A (Graphite)",
+    "code": "Clara - A (Graphite)",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Mesh upholstered(including the backrest),",
+      "adjustable headrest ,",
+      "molded foam seat with sliding function,nylon back,",
+      "zhong tai weight-sensitive mechanism with 4 locks,",
+      "KGS class 4 black gas-lift,",
+      "3D adjustable PU armrest,",
+      "aluminium base,",
+      "60mm PU castors,",
+      "Warranty 5 Years",
+      "650*560*1135"
+    ],
+    "unit_price": 63800,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Clara_-_A_Graphite_0.png",
+      "_extract/images/Clara_-_A_Graphite_1.jpg",
+      "_extract/images/Clara_-_A_Graphite_2.png"
+    ]
+  },
+  {
+    "sheet": "Clara - B (Graphite)",
+    "code": "Clara - B (Graphite)",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Black frame office chair with nylon glass fiber frame",
+      "Adjustable lumber support",
+      "PU top 3D adjustable armrest",
+      "Four positions lock mechanism with sliding seat",
+      "#100 black gaslift",
+      "Chrome base #340",
+      "µ60mm PU black casters",
+      "Warranty 5 Years",
+      "650*560*1045"
+    ],
+    "unit_price": 60200,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Clara_-_B_Graphite_0.png",
+      "_extract/images/Clara_-_B_Graphite_1.jpg",
+      "_extract/images/Clara_-_B_Graphite_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Clara - A (Grey)",
+    "code": "Clara - A (Grey",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "White frame office chair",
+      "3d Adjustable armrest",
+      "Moulded foam with up and down adjustable headrest",
+      "Four position lock mechanism angle 21 tilting",
+      "Chrome base",
+      "Warranty 5 Years",
+      "650*560*1135"
+    ],
+    "unit_price": 71800,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Clara_-_A_Grey_0.png",
+      "_extract/images/Clara_-_A_Grey_1.jpg",
+      "_extract/images/Clara_-_A_Grey_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Clara - B (Grey)",
+    "code": "Clara - B (Grey)",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "White frame office chair",
+      "3d Adjustable armrest",
+      "Four position lock mechanism angle 21 tilting",
+      "Chrome base",
+      "Warranty 5 Years",
+      "650*560*1045"
+    ],
+    "unit_price": 67900,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Clara_-_B_Grey_0.png",
+      "_extract/images/Clara_-_B_Grey_1.jpg",
+      "_extract/images/Clara_-_B_Grey_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Times - A",
+    "code": "Times - A",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "High back office chair",
+      "Up and down adjustable headrest",
+      "Up and down adjustable armrest",
+      "40 high density foam",
+      "One positionlock mechanism",
+      "Adjustable lumber support",
+      "#100 chrome gaslift",
+      "Chrome base 340",
+      "µ60mm PU black casters",
+      "Warranty 5 Years"
+    ],
+    "unit_price": 49500,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Times_-_A_0.png",
+      "_extract/images/Times_-_A_1.jpg",
+      "_extract/images/Times_-_A_2.png"
+    ]
+  },
+  {
+    "sheet": "Times - B",
+    "code": "Times - B",
+    "category": "Mesh Chair",
+    "desc_lines": [
+      "Medium back office chair with nylon glass fiber frame",
+      "Up and down adjustable armrest",
+      "40 high density foam",
+      "One positionlock mechanism",
+      "Adjustable lumber support",
+      "#100 chrome gaslift",
+      "Chrome base 340",
+      "µ60mm PU black casters",
+      "Warranty 5 Years"
+    ],
+    "unit_price": 45600,
+    "size": null,
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Times_-_B_0.png",
+      "_extract/images/Times_-_B_1.jpg",
+      "_extract/images/Times_-_B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Austin - A",
+    "code": "Austin - A",
+    "category": "Leather Chair",
+    "desc_lines": [
+      "High back chair with pillow",
+      "PU Upholstered",
+      "High density foam",
+      "Multi-functional mechanism with 4 position locking",
+      "Chrome gaslift",
+      "Aluminium base and PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 650*720*1015-1095"
+    ],
+    "unit_price": 110000,
+    "size": "650*720*1015-1095",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Austin_-_A_0.png",
+      "_extract/images/Austin_-_A_1.jpg",
+      "_extract/images/Austin_-_A_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Austin - B",
+    "code": "Austin - B",
+    "category": "Leather Chair",
+    "desc_lines": [
+      "Medium back chair",
+      "PU Upholstered",
+      "High density foam",
+      "Multi-functional mechanism with 4 position locking",
+      "Chrome gaslift",
+      "Aluminium base and PU nylon castors",
+      "Warranty 5 Years",
+      "Size: 680*690*960-1035"
+    ],
+    "unit_price": 100000,
+    "size": "680*690*960-1035",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Austin_-_B_0.png",
+      "_extract/images/Austin_-_B_1.jpg",
+      "_extract/images/Austin_-_B_2.png"
+    ]
+  },
+  {
+    "sheet": "Honor - A",
+    "code": "Honor - A",
+    "category": "Leather Chair",
+    "desc_lines": [
+      "High back chair",
+      "PU Upholstered",
+      "High density foam",
+      "Armrest bracket is made of multi-layer hot-pressed curved",
+      "wooden board with veneer on the surface, closed paint",
+      "treatment, with leather armrest surface",
+      "Luxury chassis with 4-speed tilt lock",
+      "Chrome gaslift, Aluminium base",
+      "60mm PU shockproof silent castors",
+      "Warranty 5 Years",
+      "Size: 760*720*1230-1290H"
+    ],
+    "unit_price": 140000,
+    "size": "760*720*1230-1290H",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Honor_-_A_0.png",
+      "_extract/images/Honor_-_A_1.jpg",
+      "_extract/images/Honor_-_A_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Honor - B",
+    "code": "Honor - B",
+    "category": "Leather Chair",
+    "desc_lines": [
+      "Medium back chair",
+      "PU Upholstered",
+      "High density foam",
+      "Armrest bracket is made of multi-layer hot-pressed curved",
+      "wooden board with veneer on the surface, closed paint",
+      "treatment, with leather armrest surface",
+      "Luxury chassis with 4-speed tilt lock",
+      "Chrome gaslift, Aluminium base",
+      "60mm PU shockproof silent castors",
+      "Warranty 5 Years",
+      "Size: 680*690*960-1035"
+    ],
+    "unit_price": 130000,
+    "size": "680*690*960-1035",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Honor_-_B_0.png",
+      "_extract/images/Honor_-_B_1.jpg",
+      "_extract/images/Honor_-_B_2.jpg"
+    ]
+  },
+  {
+    "sheet": "Prestige - B",
+    "code": "Prestige - B",
+    "category": "Leather Chair",
+    "desc_lines": [
+      "Medium back chair",
+      "PU Upholstered",
+      "Molded foam for the seat and back",
+      "Suspended aluminium fixed armrest",
+      "Germany bock wire control mechanism, 3 position locking",
+      "Slide seating",
+      "Black gaslift , Aluminium base",
+      "Black flash",
+      "Warranty 5 Years",
+      "Size: 653 * 627 * 1034"
+    ],
+    "unit_price": 0,
+    "size": "653 * 627 * 1034",
+    "warranty": "Warranty 5 Years",
+    "images": [
+      "_extract/images/Prestige_-_B_0.png",
+      "_extract/images/Prestige_-_B_1.jpg",
+      "_extract/images/Prestige_-_B_2.jpg"
+    ]
+  }
+]
