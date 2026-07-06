@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
             // the quotation itself — customers are no longer a managed
             // entity, just typed in per quotation.
             await m.alterTable(TableMigration(
-              table: quotations,
+              quotations,
               newColumns: [quotations.customerName],
               columnTransformer: {
                 quotations.customerName: const CustomExpression<String>(

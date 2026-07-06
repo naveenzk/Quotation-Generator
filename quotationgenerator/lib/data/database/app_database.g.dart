@@ -1625,684 +1625,6 @@ class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
   }
 }
 
-class $CustomersTable extends Customers
-    with TableInfo<$CustomersTable, Customer> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $CustomersTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _companyNameMeta = const VerificationMeta(
-    'companyName',
-  );
-  @override
-  late final GeneratedColumn<String> companyName = GeneratedColumn<String>(
-    'company_name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _customerNameMeta = const VerificationMeta(
-    'customerName',
-  );
-  @override
-  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
-    'customer_name',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 200,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
-  @override
-  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
-    'phone',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _emailMeta = const VerificationMeta('email');
-  @override
-  late final GeneratedColumn<String> email = GeneratedColumn<String>(
-    'email',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _addressMeta = const VerificationMeta(
-    'address',
-  );
-  @override
-  late final GeneratedColumn<String> address = GeneratedColumn<String>(
-    'address',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _cityMeta = const VerificationMeta('city');
-  @override
-  late final GeneratedColumn<String> city = GeneratedColumn<String>(
-    'city',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _countryMeta = const VerificationMeta(
-    'country',
-  );
-  @override
-  late final GeneratedColumn<String> country = GeneratedColumn<String>(
-    'country',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('Pakistan'),
-  );
-  static const VerificationMeta _ntnMeta = const VerificationMeta('ntn');
-  @override
-  late final GeneratedColumn<String> ntn = GeneratedColumn<String>(
-    'ntn',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _gstNumberMeta = const VerificationMeta(
-    'gstNumber',
-  );
-  @override
-  late final GeneratedColumn<String> gstNumber = GeneratedColumn<String>(
-    'gst_number',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
-  @override
-  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
-    'notes',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(''),
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    companyName,
-    customerName,
-    phone,
-    email,
-    address,
-    city,
-    country,
-    ntn,
-    gstNumber,
-    notes,
-    createdAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'customers';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<Customer> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('company_name')) {
-      context.handle(
-        _companyNameMeta,
-        companyName.isAcceptableOrUnknown(
-          data['company_name']!,
-          _companyNameMeta,
-        ),
-      );
-    }
-    if (data.containsKey('customer_name')) {
-      context.handle(
-        _customerNameMeta,
-        customerName.isAcceptableOrUnknown(
-          data['customer_name']!,
-          _customerNameMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_customerNameMeta);
-    }
-    if (data.containsKey('phone')) {
-      context.handle(
-        _phoneMeta,
-        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
-      );
-    }
-    if (data.containsKey('email')) {
-      context.handle(
-        _emailMeta,
-        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
-      );
-    }
-    if (data.containsKey('address')) {
-      context.handle(
-        _addressMeta,
-        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
-      );
-    }
-    if (data.containsKey('city')) {
-      context.handle(
-        _cityMeta,
-        city.isAcceptableOrUnknown(data['city']!, _cityMeta),
-      );
-    }
-    if (data.containsKey('country')) {
-      context.handle(
-        _countryMeta,
-        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
-      );
-    }
-    if (data.containsKey('ntn')) {
-      context.handle(
-        _ntnMeta,
-        ntn.isAcceptableOrUnknown(data['ntn']!, _ntnMeta),
-      );
-    }
-    if (data.containsKey('gst_number')) {
-      context.handle(
-        _gstNumberMeta,
-        gstNumber.isAcceptableOrUnknown(data['gst_number']!, _gstNumberMeta),
-      );
-    }
-    if (data.containsKey('notes')) {
-      context.handle(
-        _notesMeta,
-        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Customer map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Customer(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      companyName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}company_name'],
-      )!,
-      customerName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}customer_name'],
-      )!,
-      phone: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}phone'],
-      )!,
-      email: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}email'],
-      )!,
-      address: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}address'],
-      )!,
-      city: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}city'],
-      )!,
-      country: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}country'],
-      )!,
-      ntn: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ntn'],
-      )!,
-      gstNumber: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gst_number'],
-      )!,
-      notes: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}notes'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-    );
-  }
-
-  @override
-  $CustomersTable createAlias(String alias) {
-    return $CustomersTable(attachedDatabase, alias);
-  }
-}
-
-class Customer extends DataClass implements Insertable<Customer> {
-  final int id;
-  final String companyName;
-  final String customerName;
-  final String phone;
-  final String email;
-  final String address;
-  final String city;
-  final String country;
-  final String ntn;
-  final String gstNumber;
-  final String notes;
-  final DateTime createdAt;
-  const Customer({
-    required this.id,
-    required this.companyName,
-    required this.customerName,
-    required this.phone,
-    required this.email,
-    required this.address,
-    required this.city,
-    required this.country,
-    required this.ntn,
-    required this.gstNumber,
-    required this.notes,
-    required this.createdAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['company_name'] = Variable<String>(companyName);
-    map['customer_name'] = Variable<String>(customerName);
-    map['phone'] = Variable<String>(phone);
-    map['email'] = Variable<String>(email);
-    map['address'] = Variable<String>(address);
-    map['city'] = Variable<String>(city);
-    map['country'] = Variable<String>(country);
-    map['ntn'] = Variable<String>(ntn);
-    map['gst_number'] = Variable<String>(gstNumber);
-    map['notes'] = Variable<String>(notes);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    return map;
-  }
-
-  CustomersCompanion toCompanion(bool nullToAbsent) {
-    return CustomersCompanion(
-      id: Value(id),
-      companyName: Value(companyName),
-      customerName: Value(customerName),
-      phone: Value(phone),
-      email: Value(email),
-      address: Value(address),
-      city: Value(city),
-      country: Value(country),
-      ntn: Value(ntn),
-      gstNumber: Value(gstNumber),
-      notes: Value(notes),
-      createdAt: Value(createdAt),
-    );
-  }
-
-  factory Customer.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Customer(
-      id: serializer.fromJson<int>(json['id']),
-      companyName: serializer.fromJson<String>(json['companyName']),
-      customerName: serializer.fromJson<String>(json['customerName']),
-      phone: serializer.fromJson<String>(json['phone']),
-      email: serializer.fromJson<String>(json['email']),
-      address: serializer.fromJson<String>(json['address']),
-      city: serializer.fromJson<String>(json['city']),
-      country: serializer.fromJson<String>(json['country']),
-      ntn: serializer.fromJson<String>(json['ntn']),
-      gstNumber: serializer.fromJson<String>(json['gstNumber']),
-      notes: serializer.fromJson<String>(json['notes']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'companyName': serializer.toJson<String>(companyName),
-      'customerName': serializer.toJson<String>(customerName),
-      'phone': serializer.toJson<String>(phone),
-      'email': serializer.toJson<String>(email),
-      'address': serializer.toJson<String>(address),
-      'city': serializer.toJson<String>(city),
-      'country': serializer.toJson<String>(country),
-      'ntn': serializer.toJson<String>(ntn),
-      'gstNumber': serializer.toJson<String>(gstNumber),
-      'notes': serializer.toJson<String>(notes),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-    };
-  }
-
-  Customer copyWith({
-    int? id,
-    String? companyName,
-    String? customerName,
-    String? phone,
-    String? email,
-    String? address,
-    String? city,
-    String? country,
-    String? ntn,
-    String? gstNumber,
-    String? notes,
-    DateTime? createdAt,
-  }) => Customer(
-    id: id ?? this.id,
-    companyName: companyName ?? this.companyName,
-    customerName: customerName ?? this.customerName,
-    phone: phone ?? this.phone,
-    email: email ?? this.email,
-    address: address ?? this.address,
-    city: city ?? this.city,
-    country: country ?? this.country,
-    ntn: ntn ?? this.ntn,
-    gstNumber: gstNumber ?? this.gstNumber,
-    notes: notes ?? this.notes,
-    createdAt: createdAt ?? this.createdAt,
-  );
-  Customer copyWithCompanion(CustomersCompanion data) {
-    return Customer(
-      id: data.id.present ? data.id.value : this.id,
-      companyName: data.companyName.present
-          ? data.companyName.value
-          : this.companyName,
-      customerName: data.customerName.present
-          ? data.customerName.value
-          : this.customerName,
-      phone: data.phone.present ? data.phone.value : this.phone,
-      email: data.email.present ? data.email.value : this.email,
-      address: data.address.present ? data.address.value : this.address,
-      city: data.city.present ? data.city.value : this.city,
-      country: data.country.present ? data.country.value : this.country,
-      ntn: data.ntn.present ? data.ntn.value : this.ntn,
-      gstNumber: data.gstNumber.present ? data.gstNumber.value : this.gstNumber,
-      notes: data.notes.present ? data.notes.value : this.notes,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Customer(')
-          ..write('id: $id, ')
-          ..write('companyName: $companyName, ')
-          ..write('customerName: $customerName, ')
-          ..write('phone: $phone, ')
-          ..write('email: $email, ')
-          ..write('address: $address, ')
-          ..write('city: $city, ')
-          ..write('country: $country, ')
-          ..write('ntn: $ntn, ')
-          ..write('gstNumber: $gstNumber, ')
-          ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    companyName,
-    customerName,
-    phone,
-    email,
-    address,
-    city,
-    country,
-    ntn,
-    gstNumber,
-    notes,
-    createdAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Customer &&
-          other.id == this.id &&
-          other.companyName == this.companyName &&
-          other.customerName == this.customerName &&
-          other.phone == this.phone &&
-          other.email == this.email &&
-          other.address == this.address &&
-          other.city == this.city &&
-          other.country == this.country &&
-          other.ntn == this.ntn &&
-          other.gstNumber == this.gstNumber &&
-          other.notes == this.notes &&
-          other.createdAt == this.createdAt);
-}
-
-class CustomersCompanion extends UpdateCompanion<Customer> {
-  final Value<int> id;
-  final Value<String> companyName;
-  final Value<String> customerName;
-  final Value<String> phone;
-  final Value<String> email;
-  final Value<String> address;
-  final Value<String> city;
-  final Value<String> country;
-  final Value<String> ntn;
-  final Value<String> gstNumber;
-  final Value<String> notes;
-  final Value<DateTime> createdAt;
-  const CustomersCompanion({
-    this.id = const Value.absent(),
-    this.companyName = const Value.absent(),
-    this.customerName = const Value.absent(),
-    this.phone = const Value.absent(),
-    this.email = const Value.absent(),
-    this.address = const Value.absent(),
-    this.city = const Value.absent(),
-    this.country = const Value.absent(),
-    this.ntn = const Value.absent(),
-    this.gstNumber = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.createdAt = const Value.absent(),
-  });
-  CustomersCompanion.insert({
-    this.id = const Value.absent(),
-    this.companyName = const Value.absent(),
-    required String customerName,
-    this.phone = const Value.absent(),
-    this.email = const Value.absent(),
-    this.address = const Value.absent(),
-    this.city = const Value.absent(),
-    this.country = const Value.absent(),
-    this.ntn = const Value.absent(),
-    this.gstNumber = const Value.absent(),
-    this.notes = const Value.absent(),
-    this.createdAt = const Value.absent(),
-  }) : customerName = Value(customerName);
-  static Insertable<Customer> custom({
-    Expression<int>? id,
-    Expression<String>? companyName,
-    Expression<String>? customerName,
-    Expression<String>? phone,
-    Expression<String>? email,
-    Expression<String>? address,
-    Expression<String>? city,
-    Expression<String>? country,
-    Expression<String>? ntn,
-    Expression<String>? gstNumber,
-    Expression<String>? notes,
-    Expression<DateTime>? createdAt,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (companyName != null) 'company_name': companyName,
-      if (customerName != null) 'customer_name': customerName,
-      if (phone != null) 'phone': phone,
-      if (email != null) 'email': email,
-      if (address != null) 'address': address,
-      if (city != null) 'city': city,
-      if (country != null) 'country': country,
-      if (ntn != null) 'ntn': ntn,
-      if (gstNumber != null) 'gst_number': gstNumber,
-      if (notes != null) 'notes': notes,
-      if (createdAt != null) 'created_at': createdAt,
-    });
-  }
-
-  CustomersCompanion copyWith({
-    Value<int>? id,
-    Value<String>? companyName,
-    Value<String>? customerName,
-    Value<String>? phone,
-    Value<String>? email,
-    Value<String>? address,
-    Value<String>? city,
-    Value<String>? country,
-    Value<String>? ntn,
-    Value<String>? gstNumber,
-    Value<String>? notes,
-    Value<DateTime>? createdAt,
-  }) {
-    return CustomersCompanion(
-      id: id ?? this.id,
-      companyName: companyName ?? this.companyName,
-      customerName: customerName ?? this.customerName,
-      phone: phone ?? this.phone,
-      email: email ?? this.email,
-      address: address ?? this.address,
-      city: city ?? this.city,
-      country: country ?? this.country,
-      ntn: ntn ?? this.ntn,
-      gstNumber: gstNumber ?? this.gstNumber,
-      notes: notes ?? this.notes,
-      createdAt: createdAt ?? this.createdAt,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (companyName.present) {
-      map['company_name'] = Variable<String>(companyName.value);
-    }
-    if (customerName.present) {
-      map['customer_name'] = Variable<String>(customerName.value);
-    }
-    if (phone.present) {
-      map['phone'] = Variable<String>(phone.value);
-    }
-    if (email.present) {
-      map['email'] = Variable<String>(email.value);
-    }
-    if (address.present) {
-      map['address'] = Variable<String>(address.value);
-    }
-    if (city.present) {
-      map['city'] = Variable<String>(city.value);
-    }
-    if (country.present) {
-      map['country'] = Variable<String>(country.value);
-    }
-    if (ntn.present) {
-      map['ntn'] = Variable<String>(ntn.value);
-    }
-    if (gstNumber.present) {
-      map['gst_number'] = Variable<String>(gstNumber.value);
-    }
-    if (notes.present) {
-      map['notes'] = Variable<String>(notes.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CustomersCompanion(')
-          ..write('id: $id, ')
-          ..write('companyName: $companyName, ')
-          ..write('customerName: $customerName, ')
-          ..write('phone: $phone, ')
-          ..write('email: $email, ')
-          ..write('address: $address, ')
-          ..write('city: $city, ')
-          ..write('country: $country, ')
-          ..write('ntn: $ntn, ')
-          ..write('gstNumber: $gstNumber, ')
-          ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $QuotationsTable extends Quotations
     with TableInfo<$QuotationsTable, Quotation> {
   @override
@@ -2350,16 +1672,17 @@ class $QuotationsTable extends Quotations
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _customerIdMeta = const VerificationMeta(
-    'customerId',
+  static const VerificationMeta _customerNameMeta = const VerificationMeta(
+    'customerName',
   );
   @override
-  late final GeneratedColumn<int> customerId = GeneratedColumn<int>(
-    'customer_id',
+  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
+    'customer_name',
     aliasedName,
     false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _projectNameMeta = const VerificationMeta(
     'projectName',
@@ -2492,7 +1815,7 @@ class $QuotationsTable extends Quotations
     id,
     quotationNumber,
     serialNo,
-    customerId,
+    customerName,
     projectName,
     salesperson,
     quotationDate,
@@ -2537,13 +1860,14 @@ class $QuotationsTable extends Quotations
         serialNo.isAcceptableOrUnknown(data['serial_no']!, _serialNoMeta),
       );
     }
-    if (data.containsKey('customer_id')) {
+    if (data.containsKey('customer_name')) {
       context.handle(
-        _customerIdMeta,
-        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+        _customerNameMeta,
+        customerName.isAcceptableOrUnknown(
+          data['customer_name']!,
+          _customerNameMeta,
+        ),
       );
-    } else if (isInserting) {
-      context.missing(_customerIdMeta);
     }
     if (data.containsKey('project_name')) {
       context.handle(
@@ -2638,9 +1962,9 @@ class $QuotationsTable extends Quotations
         DriftSqlType.string,
         data['${effectivePrefix}serial_no'],
       )!,
-      customerId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}customer_id'],
+      customerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_name'],
       )!,
       projectName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -2704,7 +2028,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
   final int id;
   final String quotationNumber;
   final String serialNo;
-  final int customerId;
+  final String customerName;
   final String projectName;
   final String salesperson;
   final DateTime quotationDate;
@@ -2720,7 +2044,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     required this.id,
     required this.quotationNumber,
     required this.serialNo,
-    required this.customerId,
+    required this.customerName,
     required this.projectName,
     required this.salesperson,
     required this.quotationDate,
@@ -2739,7 +2063,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     map['id'] = Variable<int>(id);
     map['quotation_number'] = Variable<String>(quotationNumber);
     map['serial_no'] = Variable<String>(serialNo);
-    map['customer_id'] = Variable<int>(customerId);
+    map['customer_name'] = Variable<String>(customerName);
     map['project_name'] = Variable<String>(projectName);
     map['salesperson'] = Variable<String>(salesperson);
     map['quotation_date'] = Variable<DateTime>(quotationDate);
@@ -2765,7 +2089,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       id: Value(id),
       quotationNumber: Value(quotationNumber),
       serialNo: Value(serialNo),
-      customerId: Value(customerId),
+      customerName: Value(customerName),
       projectName: Value(projectName),
       salesperson: Value(salesperson),
       quotationDate: Value(quotationDate),
@@ -2791,7 +2115,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       id: serializer.fromJson<int>(json['id']),
       quotationNumber: serializer.fromJson<String>(json['quotationNumber']),
       serialNo: serializer.fromJson<String>(json['serialNo']),
-      customerId: serializer.fromJson<int>(json['customerId']),
+      customerName: serializer.fromJson<String>(json['customerName']),
       projectName: serializer.fromJson<String>(json['projectName']),
       salesperson: serializer.fromJson<String>(json['salesperson']),
       quotationDate: serializer.fromJson<DateTime>(json['quotationDate']),
@@ -2814,7 +2138,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
       'id': serializer.toJson<int>(id),
       'quotationNumber': serializer.toJson<String>(quotationNumber),
       'serialNo': serializer.toJson<String>(serialNo),
-      'customerId': serializer.toJson<int>(customerId),
+      'customerName': serializer.toJson<String>(customerName),
       'projectName': serializer.toJson<String>(projectName),
       'salesperson': serializer.toJson<String>(salesperson),
       'quotationDate': serializer.toJson<DateTime>(quotationDate),
@@ -2835,7 +2159,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     int? id,
     String? quotationNumber,
     String? serialNo,
-    int? customerId,
+    String? customerName,
     String? projectName,
     String? salesperson,
     DateTime? quotationDate,
@@ -2851,7 +2175,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     id: id ?? this.id,
     quotationNumber: quotationNumber ?? this.quotationNumber,
     serialNo: serialNo ?? this.serialNo,
-    customerId: customerId ?? this.customerId,
+    customerName: customerName ?? this.customerName,
     projectName: projectName ?? this.projectName,
     salesperson: salesperson ?? this.salesperson,
     quotationDate: quotationDate ?? this.quotationDate,
@@ -2871,9 +2195,9 @@ class Quotation extends DataClass implements Insertable<Quotation> {
           ? data.quotationNumber.value
           : this.quotationNumber,
       serialNo: data.serialNo.present ? data.serialNo.value : this.serialNo,
-      customerId: data.customerId.present
-          ? data.customerId.value
-          : this.customerId,
+      customerName: data.customerName.present
+          ? data.customerName.value
+          : this.customerName,
       projectName: data.projectName.present
           ? data.projectName.value
           : this.projectName,
@@ -2908,7 +2232,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
           ..write('id: $id, ')
           ..write('quotationNumber: $quotationNumber, ')
           ..write('serialNo: $serialNo, ')
-          ..write('customerId: $customerId, ')
+          ..write('customerName: $customerName, ')
           ..write('projectName: $projectName, ')
           ..write('salesperson: $salesperson, ')
           ..write('quotationDate: $quotationDate, ')
@@ -2929,7 +2253,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
     id,
     quotationNumber,
     serialNo,
-    customerId,
+    customerName,
     projectName,
     salesperson,
     quotationDate,
@@ -2949,7 +2273,7 @@ class Quotation extends DataClass implements Insertable<Quotation> {
           other.id == this.id &&
           other.quotationNumber == this.quotationNumber &&
           other.serialNo == this.serialNo &&
-          other.customerId == this.customerId &&
+          other.customerName == this.customerName &&
           other.projectName == this.projectName &&
           other.salesperson == this.salesperson &&
           other.quotationDate == this.quotationDate &&
@@ -2967,7 +2291,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
   final Value<int> id;
   final Value<String> quotationNumber;
   final Value<String> serialNo;
-  final Value<int> customerId;
+  final Value<String> customerName;
   final Value<String> projectName;
   final Value<String> salesperson;
   final Value<DateTime> quotationDate;
@@ -2983,7 +2307,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     this.id = const Value.absent(),
     this.quotationNumber = const Value.absent(),
     this.serialNo = const Value.absent(),
-    this.customerId = const Value.absent(),
+    this.customerName = const Value.absent(),
     this.projectName = const Value.absent(),
     this.salesperson = const Value.absent(),
     this.quotationDate = const Value.absent(),
@@ -3000,7 +2324,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     this.id = const Value.absent(),
     required String quotationNumber,
     this.serialNo = const Value.absent(),
-    required int customerId,
+    this.customerName = const Value.absent(),
     this.projectName = const Value.absent(),
     this.salesperson = const Value.absent(),
     this.quotationDate = const Value.absent(),
@@ -3012,13 +2336,12 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     this.terms = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.modifiedAt = const Value.absent(),
-  }) : quotationNumber = Value(quotationNumber),
-       customerId = Value(customerId);
+  }) : quotationNumber = Value(quotationNumber);
   static Insertable<Quotation> custom({
     Expression<int>? id,
     Expression<String>? quotationNumber,
     Expression<String>? serialNo,
-    Expression<int>? customerId,
+    Expression<String>? customerName,
     Expression<String>? projectName,
     Expression<String>? salesperson,
     Expression<DateTime>? quotationDate,
@@ -3035,7 +2358,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
       if (id != null) 'id': id,
       if (quotationNumber != null) 'quotation_number': quotationNumber,
       if (serialNo != null) 'serial_no': serialNo,
-      if (customerId != null) 'customer_id': customerId,
+      if (customerName != null) 'customer_name': customerName,
       if (projectName != null) 'project_name': projectName,
       if (salesperson != null) 'salesperson': salesperson,
       if (quotationDate != null) 'quotation_date': quotationDate,
@@ -3054,7 +2377,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     Value<int>? id,
     Value<String>? quotationNumber,
     Value<String>? serialNo,
-    Value<int>? customerId,
+    Value<String>? customerName,
     Value<String>? projectName,
     Value<String>? salesperson,
     Value<DateTime>? quotationDate,
@@ -3071,7 +2394,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
       id: id ?? this.id,
       quotationNumber: quotationNumber ?? this.quotationNumber,
       serialNo: serialNo ?? this.serialNo,
-      customerId: customerId ?? this.customerId,
+      customerName: customerName ?? this.customerName,
       projectName: projectName ?? this.projectName,
       salesperson: salesperson ?? this.salesperson,
       quotationDate: quotationDate ?? this.quotationDate,
@@ -3098,8 +2421,8 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
     if (serialNo.present) {
       map['serial_no'] = Variable<String>(serialNo.value);
     }
-    if (customerId.present) {
-      map['customer_id'] = Variable<int>(customerId.value);
+    if (customerName.present) {
+      map['customer_name'] = Variable<String>(customerName.value);
     }
     if (projectName.present) {
       map['project_name'] = Variable<String>(projectName.value);
@@ -3145,7 +2468,7 @@ class QuotationsCompanion extends UpdateCompanion<Quotation> {
           ..write('id: $id, ')
           ..write('quotationNumber: $quotationNumber, ')
           ..write('serialNo: $serialNo, ')
-          ..write('customerId: $customerId, ')
+          ..write('customerName: $customerName, ')
           ..write('projectName: $projectName, ')
           ..write('salesperson: $salesperson, ')
           ..write('quotationDate: $quotationDate, ')
@@ -4954,7 +4277,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $ProductsTable products = $ProductsTable(this);
   late final $ProductImagesTable productImages = $ProductImagesTable(this);
-  late final $CustomersTable customers = $CustomersTable(this);
   late final $QuotationsTable quotations = $QuotationsTable(this);
   late final $QuotationItemsTable quotationItems = $QuotationItemsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
@@ -4967,7 +4289,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     products,
     productImages,
-    customers,
     quotations,
     quotationItems,
     settings,
@@ -5787,337 +5108,12 @@ typedef $$ProductImagesTableProcessedTableManager =
       ProductImage,
       PrefetchHooks Function()
     >;
-typedef $$CustomersTableCreateCompanionBuilder =
-    CustomersCompanion Function({
-      Value<int> id,
-      Value<String> companyName,
-      required String customerName,
-      Value<String> phone,
-      Value<String> email,
-      Value<String> address,
-      Value<String> city,
-      Value<String> country,
-      Value<String> ntn,
-      Value<String> gstNumber,
-      Value<String> notes,
-      Value<DateTime> createdAt,
-    });
-typedef $$CustomersTableUpdateCompanionBuilder =
-    CustomersCompanion Function({
-      Value<int> id,
-      Value<String> companyName,
-      Value<String> customerName,
-      Value<String> phone,
-      Value<String> email,
-      Value<String> address,
-      Value<String> city,
-      Value<String> country,
-      Value<String> ntn,
-      Value<String> gstNumber,
-      Value<String> notes,
-      Value<DateTime> createdAt,
-    });
-
-class $$CustomersTableFilterComposer
-    extends Composer<_$AppDatabase, $CustomersTable> {
-  $$CustomersTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get companyName => $composableBuilder(
-    column: $table.companyName,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get email => $composableBuilder(
-    column: $table.email,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get address => $composableBuilder(
-    column: $table.address,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get city => $composableBuilder(
-    column: $table.city,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get country => $composableBuilder(
-    column: $table.country,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ntn => $composableBuilder(
-    column: $table.ntn,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get gstNumber => $composableBuilder(
-    column: $table.gstNumber,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$CustomersTableOrderingComposer
-    extends Composer<_$AppDatabase, $CustomersTable> {
-  $$CustomersTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get companyName => $composableBuilder(
-    column: $table.companyName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get phone => $composableBuilder(
-    column: $table.phone,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get email => $composableBuilder(
-    column: $table.email,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get address => $composableBuilder(
-    column: $table.address,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get city => $composableBuilder(
-    column: $table.city,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get country => $composableBuilder(
-    column: $table.country,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get ntn => $composableBuilder(
-    column: $table.ntn,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get gstNumber => $composableBuilder(
-    column: $table.gstNumber,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get notes => $composableBuilder(
-    column: $table.notes,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$CustomersTableAnnotationComposer
-    extends Composer<_$AppDatabase, $CustomersTable> {
-  $$CustomersTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get companyName => $composableBuilder(
-    column: $table.companyName,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get phone =>
-      $composableBuilder(column: $table.phone, builder: (column) => column);
-
-  GeneratedColumn<String> get email =>
-      $composableBuilder(column: $table.email, builder: (column) => column);
-
-  GeneratedColumn<String> get address =>
-      $composableBuilder(column: $table.address, builder: (column) => column);
-
-  GeneratedColumn<String> get city =>
-      $composableBuilder(column: $table.city, builder: (column) => column);
-
-  GeneratedColumn<String> get country =>
-      $composableBuilder(column: $table.country, builder: (column) => column);
-
-  GeneratedColumn<String> get ntn =>
-      $composableBuilder(column: $table.ntn, builder: (column) => column);
-
-  GeneratedColumn<String> get gstNumber =>
-      $composableBuilder(column: $table.gstNumber, builder: (column) => column);
-
-  GeneratedColumn<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-}
-
-class $$CustomersTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $CustomersTable,
-          Customer,
-          $$CustomersTableFilterComposer,
-          $$CustomersTableOrderingComposer,
-          $$CustomersTableAnnotationComposer,
-          $$CustomersTableCreateCompanionBuilder,
-          $$CustomersTableUpdateCompanionBuilder,
-          (Customer, BaseReferences<_$AppDatabase, $CustomersTable, Customer>),
-          Customer,
-          PrefetchHooks Function()
-        > {
-  $$CustomersTableTableManager(_$AppDatabase db, $CustomersTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$CustomersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CustomersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CustomersTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> companyName = const Value.absent(),
-                Value<String> customerName = const Value.absent(),
-                Value<String> phone = const Value.absent(),
-                Value<String> email = const Value.absent(),
-                Value<String> address = const Value.absent(),
-                Value<String> city = const Value.absent(),
-                Value<String> country = const Value.absent(),
-                Value<String> ntn = const Value.absent(),
-                Value<String> gstNumber = const Value.absent(),
-                Value<String> notes = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-              }) => CustomersCompanion(
-                id: id,
-                companyName: companyName,
-                customerName: customerName,
-                phone: phone,
-                email: email,
-                address: address,
-                city: city,
-                country: country,
-                ntn: ntn,
-                gstNumber: gstNumber,
-                notes: notes,
-                createdAt: createdAt,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> companyName = const Value.absent(),
-                required String customerName,
-                Value<String> phone = const Value.absent(),
-                Value<String> email = const Value.absent(),
-                Value<String> address = const Value.absent(),
-                Value<String> city = const Value.absent(),
-                Value<String> country = const Value.absent(),
-                Value<String> ntn = const Value.absent(),
-                Value<String> gstNumber = const Value.absent(),
-                Value<String> notes = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-              }) => CustomersCompanion.insert(
-                id: id,
-                companyName: companyName,
-                customerName: customerName,
-                phone: phone,
-                email: email,
-                address: address,
-                city: city,
-                country: country,
-                ntn: ntn,
-                gstNumber: gstNumber,
-                notes: notes,
-                createdAt: createdAt,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$CustomersTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $CustomersTable,
-      Customer,
-      $$CustomersTableFilterComposer,
-      $$CustomersTableOrderingComposer,
-      $$CustomersTableAnnotationComposer,
-      $$CustomersTableCreateCompanionBuilder,
-      $$CustomersTableUpdateCompanionBuilder,
-      (Customer, BaseReferences<_$AppDatabase, $CustomersTable, Customer>),
-      Customer,
-      PrefetchHooks Function()
-    >;
 typedef $$QuotationsTableCreateCompanionBuilder =
     QuotationsCompanion Function({
       Value<int> id,
       required String quotationNumber,
       Value<String> serialNo,
-      required int customerId,
+      Value<String> customerName,
       Value<String> projectName,
       Value<String> salesperson,
       Value<DateTime> quotationDate,
@@ -6135,7 +5131,7 @@ typedef $$QuotationsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> quotationNumber,
       Value<String> serialNo,
-      Value<int> customerId,
+      Value<String> customerName,
       Value<String> projectName,
       Value<String> salesperson,
       Value<DateTime> quotationDate,
@@ -6173,8 +5169,8 @@ class $$QuotationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get customerId => $composableBuilder(
-    column: $table.customerId,
+  ColumnFilters<String> get customerName => $composableBuilder(
+    column: $table.customerName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6259,8 +5255,8 @@ class $$QuotationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get customerId => $composableBuilder(
-    column: $table.customerId,
+  ColumnOrderings<String> get customerName => $composableBuilder(
+    column: $table.customerName,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6340,8 +5336,8 @@ class $$QuotationsTableAnnotationComposer
   GeneratedColumn<String> get serialNo =>
       $composableBuilder(column: $table.serialNo, builder: (column) => column);
 
-  GeneratedColumn<int> get customerId => $composableBuilder(
-    column: $table.customerId,
+  GeneratedColumn<String> get customerName => $composableBuilder(
+    column: $table.customerName,
     builder: (column) => column,
   );
 
@@ -6427,7 +5423,7 @@ class $$QuotationsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> quotationNumber = const Value.absent(),
                 Value<String> serialNo = const Value.absent(),
-                Value<int> customerId = const Value.absent(),
+                Value<String> customerName = const Value.absent(),
                 Value<String> projectName = const Value.absent(),
                 Value<String> salesperson = const Value.absent(),
                 Value<DateTime> quotationDate = const Value.absent(),
@@ -6443,7 +5439,7 @@ class $$QuotationsTableTableManager
                 id: id,
                 quotationNumber: quotationNumber,
                 serialNo: serialNo,
-                customerId: customerId,
+                customerName: customerName,
                 projectName: projectName,
                 salesperson: salesperson,
                 quotationDate: quotationDate,
@@ -6461,7 +5457,7 @@ class $$QuotationsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String quotationNumber,
                 Value<String> serialNo = const Value.absent(),
-                required int customerId,
+                Value<String> customerName = const Value.absent(),
                 Value<String> projectName = const Value.absent(),
                 Value<String> salesperson = const Value.absent(),
                 Value<DateTime> quotationDate = const Value.absent(),
@@ -6477,7 +5473,7 @@ class $$QuotationsTableTableManager
                 id: id,
                 quotationNumber: quotationNumber,
                 serialNo: serialNo,
-                customerId: customerId,
+                customerName: customerName,
                 projectName: projectName,
                 salesperson: salesperson,
                 quotationDate: quotationDate,
@@ -7405,8 +6401,6 @@ class $AppDatabaseManager {
       $$ProductsTableTableManager(_db, _db.products);
   $$ProductImagesTableTableManager get productImages =>
       $$ProductImagesTableTableManager(_db, _db.productImages);
-  $$CustomersTableTableManager get customers =>
-      $$CustomersTableTableManager(_db, _db.customers);
   $$QuotationsTableTableManager get quotations =>
       $$QuotationsTableTableManager(_db, _db.quotations);
   $$QuotationItemsTableTableManager get quotationItems =>
