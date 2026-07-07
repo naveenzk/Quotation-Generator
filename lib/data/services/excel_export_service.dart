@@ -8,22 +8,25 @@ import '../../core/utils/result.dart';
 import '../database/app_database.dart';
 import '../repositories/quotation_repository.dart';
 
-/// Exports a quotation to an .xlsx workbook laid out exactly like
-/// [PdfService]'s printed quotation — same column structure, item photos,
-/// company logo, gold grand-total row, disclaimer, signatures and office
-/// footer — so the Excel and PDF outputs are visually equivalent.
+/// Exports a quotation to an .xlsx workbook replicating the company's
+/// reference workbook (Book1.xlsx) cell-for-cell: meta block in B/C with
+/// NTN/STRN at D/E, gold corner bar, logo top-right, bordered column header
+/// row, one multi-row block per item with the photo floating over column B,
+/// gold "Total Value" bar, disclaimer, twin signature rules and the
+/// two-office footer with hyperlinks.
 class ExcelExportService {
   final _dateFormat = DateFormat('EEEE, MMMM d, yyyy');
   static const _numFmt = '#,##0';
+  static const _gold = '#FFC000';
 
-  // Columns: 1 S.No | 2 Photo | 3 Description | 4 Qty | 5 Unit price | 6 Total
+  // Columns mirror the reference: A S.No | B Item Code (photo) | C Description
+  // | D Qty | E Unit price | F Total.
   static const _cSno = 1;
-  static const _cPhoto = 2;
+  static const _cCode = 2;
   static const _cDesc = 3;
   static const _cQty = 4;
   static const _cPrice = 5;
   static const _cTotal = 6;
-  static const _cLogo = 7;
 
   Future<Result<String>> exportQuotation({
     required QuotationDetails details,
@@ -35,49 +38,86 @@ class ExcelExportService {
         final sheet = workbook.worksheets[0];
         sheet.name = _safeSheetName(details.quotation.quotationNumber);
 
-        sheet.getRangeByIndex(1, _cSno).columnWidth = 6;
-        sheet.getRangeByIndex(1, _cPhoto).columnWidth = 14;
-        sheet.getRangeByIndex(1, _cDesc).columnWidth = 52;
-        sheet.getRangeByIndex(1, _cQty).columnWidth = 7;
-        sheet.getRangeByIndex(1, _cPrice).columnWidth = 13;
-        sheet.getRangeByIndex(1, _cTotal).columnWidth = 13;
-        sheet.getRangeByIndex(1, _cLogo).columnWidth = 20;
+        // Column widths measured from the reference workbook.
+        sheet.getRangeByIndex(1, _cSno).columnWidth = 5.18;
+        sheet.getRangeByIndex(1, _cCode).columnWidth = 26.27;
+        sheet.getRangeByIndex(1, _cDesc).columnWidth = 31.73;
+        sheet.getRangeByIndex(1, _cQty).columnWidth = 9.73;
+        sheet.getRangeByIndex(1, _cPrice).columnWidth = 14.5;
+        sheet.getRangeByIndex(1, _cTotal).columnWidth = 12.54;
+        sheet.getRangeByIndex(1, 7).columnWidth = 10;
 
-        final bold = xlsio.CellStyle(workbook)..bold = true;
-        final boldRight = xlsio.CellStyle(workbook)
+        // ---- Styles (reference uses Calibri 10 throughout) ----
+        xlsio.CellStyle style10({
+          bool bold = false,
+          String? color,
+          String? back,
+          bool underline = false,
+          xlsio.HAlignType? hAlign,
+          String? numberFormat,
+          bool wrap = false,
+        }) {
+          final s = xlsio.CellStyle(workbook)
+            ..fontName = 'Calibri'
+            ..fontSize = 10
+            ..bold = bold;
+          if (color != null) s.fontColor = color;
+          if (back != null) s.backColor = back;
+          if (underline) s.underline = true;
+          if (hAlign != null) s.hAlign = hAlign;
+          if (numberFormat != null) s.numberFormat = numberFormat;
+          if (wrap) s.wrapText = true;
+          return s;
+        }
+
+        const white = '#FFFFFF';
+        final regular = style10();
+        final bold = style10(bold: true);
+        final boldWrap = style10(bold: true, wrap: true);
+        final boldRight = style10(bold: true, hAlign: xlsio.HAlignType.right);
+        // Header meta block and disclaimer sit on a white fill in the
+        // reference workbook (hides the gridlines behind them).
+        final whiteFill = style10(back: white);
+        final regularWhite = style10(back: white);
+        final boldWhite = style10(bold: true, back: white);
+        final labelRightWhite =
+            style10(hAlign: xlsio.HAlignType.right, back: white);
+        final boldRightWhite =
+            style10(bold: true, hAlign: xlsio.HAlignType.right, back: white);
+        final num_ = style10(
+            hAlign: xlsio.HAlignType.right, numberFormat: _numFmt);
+        final redBold = style10(bold: true, color: '#FF0000');
+        final blueLink = style10(color: '#0000FF', underline: true);
+        final goldFill = style10(back: _gold);
+        final goldBoldRight = style10(
+            bold: true, back: _gold, hAlign: xlsio.HAlignType.right);
+        final goldBoldNum = style10(
+            bold: true,
+            back: _gold,
+            hAlign: xlsio.HAlignType.right,
+            numberFormat: _numFmt);
+        final header =
+            style10(bold: true, back: white, hAlign: xlsio.HAlignType.center)
+              ..vAlign = xlsio.VAlignType.center;
+        header.borders.bottom.lineStyle = xlsio.LineStyle.thin;
+        // Vertical red OPTION marker (rotated cell text, like the PDF's
+        // rotated text in the margin).
+        final optionStyle = xlsio.CellStyle(workbook)
+          ..fontName = 'Calibri'
+          ..fontSize = 16
           ..bold = true
-          ..hAlign = xlsio.HAlignType.right;
-        final right = xlsio.CellStyle(workbook)
-          ..hAlign = xlsio.HAlignType.right;
-        final rightNum = xlsio.CellStyle(workbook)
-          ..hAlign = xlsio.HAlignType.right
-          ..numberFormat = _numFmt;
-        final centerNum = xlsio.CellStyle(workbook)
+          ..fontColor = '#FF0000'
+          ..rotation = 90
           ..hAlign = xlsio.HAlignType.center
-          ..numberFormat = '#,##0.##';
-        final redBold = xlsio.CellStyle(workbook)
-          ..bold = true
-          ..fontColor = '#FF0000';
-        final blueBold = xlsio.CellStyle(workbook)
-          ..bold = true
-          ..fontColor = '#0000FF'
-          ..underline = true;
-        final goldBoldRight = xlsio.CellStyle(workbook)
-          ..bold = true
-          ..backColor = '#FFC000'
-          ..hAlign = xlsio.HAlignType.right;
-        final goldBoldRightNum = xlsio.CellStyle(workbook)
-          ..bold = true
-          ..backColor = '#FFC000'
-          ..hAlign = xlsio.HAlignType.right
-          ..numberFormat = _numFmt;
-        final headerRule = xlsio.CellStyle(workbook)..bold = true;
-        headerRule.borders.top.lineStyle = xlsio.LineStyle.thin;
-        headerRule.borders.bottom.lineStyle = xlsio.LineStyle.thin;
-        final rowRule = xlsio.CellStyle(workbook);
-        rowRule.borders.bottom.lineStyle = xlsio.LineStyle.thin;
-
-        var r = 1;
+          ..vAlign = xlsio.VAlignType.center;
+        final bottomRule = style10();
+        bottomRule.borders.bottom.lineStyle = xlsio.LineStyle.thin;
+        final bottomRuleBold = style10(bold: true);
+        bottomRuleBold.borders.bottom.lineStyle = xlsio.LineStyle.thin;
+        final companyName = xlsio.CellStyle(workbook)
+          ..fontName = 'Calibri'
+          ..fontSize = 11
+          ..bold = true;
 
         void put(int row, int col, dynamic value, [xlsio.CellStyle? style]) {
           final range = sheet.getRangeByIndex(row, col);
@@ -89,172 +129,263 @@ class ExcelExportService {
           if (style != null) range.cellStyle = style;
         }
 
-        void putHyperlink(int row, int col, String display, String url,
-            xlsio.CellStyle style) {
+        void putHyperlink(
+            int row, int col, String display, String url) {
           final range = sheet.getRangeByIndex(row, col);
           range.setText(display);
-          range.cellStyle = style;
-          sheet.hyperlinks.add(range, xlsio.HyperlinkType.url, url, display);
+          range.cellStyle = blueLink;
+          if (url.isNotEmpty) {
+            final target =
+                url.contains('@') ? 'mailto:$url' : url;
+            sheet.hyperlinks
+                .add(range, xlsio.HyperlinkType.url, target, display);
+          }
         }
 
-        // ---- Header meta block ----
-        final q = details.quotation;
-        put(r, _cPhoto, 'Quotation Ref. No.', right);
-        put(r, _cDesc, q.quotationNumber, bold);
-        r++;
-        put(r, _cPhoto, 'Project Serial No.', right);
-        put(r, _cDesc, q.serialNo, bold);
-        r++;
-        put(r, _cPhoto, 'Date:', right);
-        put(r, _cDesc, _dateFormat.format(q.quotationDate), bold);
-        r++;
-        put(r, _cPhoto, 'Client Name:', right);
-        put(r, _cDesc, q.customerName, bold);
-        r++;
-        put(r, _cPhoto, 'Project Name:', right);
-        put(r, _cDesc, q.projectName, bold);
-        put(r, _cPrice, 'NTN:', bold);
-        put(r, _cTotal, company.ntn, bold);
-        r++;
-        put(r, _cPhoto, 'Sales Person:', right);
-        put(r, _cDesc, q.salesperson, bold);
-        put(r, _cPrice, 'STRN:', bold);
-        put(r, _cTotal, company.strn, bold);
-        r++;
+        /// Bottom border under a span of cells (the reference's rules and
+        /// signature lines are drawn this way).
+        void rule(int row, int fromCol, int toCol, [bool boldText = false]) {
+          for (var c = fromCol; c <= toCol; c++) {
+            final range = sheet.getRangeByIndex(row, c);
+            range.cellStyle = boldText ? bottomRuleBold : bottomRule;
+          }
+        }
 
+        // ---- Meta block (rows 2..7, exactly like the reference) ----
+        // The whole block sits on a white fill, like the reference.
+        for (var row = 2; row <= 7; row++) {
+          for (var c = _cCode; c <= _cTotal; c++) {
+            sheet.getRangeByIndex(row, c).cellStyle = whiteFill;
+          }
+        }
+        // Empty values keep their row (the template geometry is fixed) but
+        // drop the label, matching the PDF which hides empty meta rows.
+        final q = details.quotation;
+        void metaRow(int row, String label, String value) {
+          if (value.trim().isEmpty) return;
+          put(row, _cCode, label, labelRightWhite);
+          put(row, _cDesc, value, boldWhite);
+        }
+
+        metaRow(2, 'Quotation Ref. No.', q.quotationNumber);
+        metaRow(3, 'Project Serial No.', q.serialNo);
+        metaRow(4, 'Date:', _dateFormat.format(q.quotationDate));
+        metaRow(5, 'Client Name:', q.customerName);
+        metaRow(6, 'Project Name:', q.projectName);
+        metaRow(7, 'Sales Person:', q.salesperson);
+        put(6, _cQty, 'NTN:', boldRightWhite);
+        sheet.getRangeByName('E6:F6').merge();
+        put(6, _cPrice, company.ntn, boldWhite);
+        put(7, _cQty, 'STRN:', boldRightWhite);
+        sheet.getRangeByName('E7:F7').merge();
+        put(7, _cPrice, company.strn, boldWhite);
+
+        // Gold corner bar (an image in the reference; a gold fill here).
+        for (var row = 2; row <= 7; row++) {
+          sheet.getRangeByIndex(row, _cSno).cellStyle = goldFill;
+        }
+
+        // Logo top-right (~290x85 px in the reference), else company name.
         final logoBytes = await _loadImage(company.logoPath);
         if (logoBytes != null) {
-          final pic = sheet.pictures.addStream(1, _cLogo, logoBytes);
-          pic.width = 150;
-          pic.height = 46;
+          // Sized so the right edge lands on column F's edge like the
+          // reference (the library only anchors at column boundaries).
+          final pic = sheet.pictures.addStream(1, _cQty, logoBytes);
+          pic.width = 250;
+          pic.height = 73;
         } else {
-          put(1, _cLogo, company.name, bold);
+          put(1, _cQty, company.name, companyName);
         }
 
-        r += 2;
+        // ---- Column header row (row 9): bottom rule only ----
+        const headerRow = 9;
+        put(headerRow, _cSno, 'S. No.', header);
+        put(headerRow, _cCode, 'Item Code', header);
+        put(headerRow, _cDesc, 'Description ', header);
+        put(headerRow, _cQty, 'Qty ', header);
+        put(headerRow, _cPrice, 'Unit price', header);
+        put(headerRow, _cTotal, 'Total', header);
 
-        // ---- Items table ----
-        put(r, _cSno, 'S. No.', headerRule);
-        put(r, _cPhoto, 'Item Code', headerRule);
-        put(r, _cDesc, 'Description', headerRule);
-        put(r, _cQty, 'Qty', headerRule);
-        put(r, _cPrice, 'Unit price', headerRule);
-        put(r, _cTotal, 'Total', headerRule);
-        r++;
-
+        // ---- Item blocks ----
+        // Reference block: category line, then S.No/code/qty/price row with
+        // the photo floating over column B, description lines below, a blank
+        // line before the warranty line, then the bordered "Pictures are
+        // indicative" row. Photo spans ~11 rows, so a block is min 13 rows.
+        var r = headerRow + 1;
         var sno = 1;
         for (final item in details.items) {
+          final blockStart = r;
           final lineTotal = item.quantity * item.unitPrice;
 
-          if (item.isOptional) {
-            put(r, _cSno, 'OPTION', redBold);
-            r++;
-          }
           if (item.category.isNotEmpty) {
-            put(r, _cDesc, item.category, bold);
-            r++;
+            put(r, _cDesc, item.category, boldWrap);
           }
+          r++;
+
+          // Main figures row; the photo anchors here over column B.
+          put(r, _cSno, sno, regular);
+          put(r, _cDesc, item.itemCode, bold);
+          if (!item.isOptional) put(r, _cQty, item.quantity, regular);
+          put(r, _cPrice, item.unitPrice, num_);
+          put(r, _cTotal, item.isOptional ? item.unitPrice : lineTotal, num_);
 
           final photoBytes = await _loadImage(item.imagePath);
           if (photoBytes != null) {
-            final pic = sheet.pictures.addStream(r, _cPhoto, photoBytes);
-            pic.width = 90;
-            pic.height = 110;
+            final pic = sheet.pictures.addStream(r, _cCode, photoBytes);
+            pic.width = 137;
+            pic.height = 193;
           }
-          sheet.getRangeByIndex(r, _cPhoto).rowHeight = 82;
-
-          put(r, _cSno, sno);
-          put(r, _cDesc, item.itemCode, bold);
-          if (!item.isOptional) {
-            put(r, _cQty, item.quantity, centerNum);
-          }
-          put(r, _cPrice, item.unitPrice, rightNum);
-          put(
-              r,
-              _cTotal,
-              item.isOptional ? item.unitPrice : lineTotal,
-              rightNum);
           r++;
 
-          for (final line in item.description.split('\n')) {
-            final t = line.trim();
-            if (t.isEmpty) continue;
+          final lines = item.description
+              .split('\n')
+              .where((l) => l.trim().isNotEmpty)
+              .toList();
+          final warrantyIdx = lines.indexWhere(
+              (l) => l.trim().toLowerCase().startsWith('warranty'));
+          for (var i = 0; i < lines.length; i++) {
+            final t = lines[i].trim();
             final lower = t.toLowerCase();
+            if (i == warrantyIdx && i > 0) r++; // blank gap, like the ref
             if (lower.startsWith('video link:')) {
               final url = t.substring(t.indexOf(':') + 1).trim();
-              putHyperlink(r, _cDesc, 'Video Link: Click Here', url, blueBold);
+              putHyperlink(r, _cDesc, 'Video Link: Click Here', url);
+            } else if (lower.startsWith('warranty')) {
+              put(r, _cDesc, t, redBold);
+            } else if (lower.startsWith('size')) {
+              put(r, _cDesc, t, bold);
             } else {
-              final style = lower.startsWith('warranty')
-                  ? redBold
-                  : lower.startsWith('size')
-                      ? bold
-                      : null;
-              put(r, _cDesc, t, style);
+              put(r, _cDesc, t, regular);
             }
             r++;
           }
-          put(r, _cPhoto, 'Pictures are indicative and for Illustration '
-              'purpose only', bold);
-          r += 2;
+
+          // Keep the block tall enough for the floating photo (13 rows in
+          // the reference) before closing it with the bordered footer row.
+          if (r < blockStart + 13) r = blockStart + 13;
+
+          // Vertical OPTION marker standing in the S.No column, like the
+          // PDF's rotated margin text (below the item number).
+          if (item.isOptional) {
+            final marker = sheet.getRangeByIndex(
+                blockStart + 2, _cSno, blockStart + 11, _cSno);
+            marker.merge();
+            marker.setText('OPTION');
+            marker.cellStyle = optionStyle;
+          }
+          rule(r, _cSno, _cTotal);
+          put(r, _cCode,
+              'Pictures are indicative and for Illustration purpose only',
+              bottomRuleBold);
+          r++;
           sno++;
         }
 
-        // ---- Totals ----
+        // ---- Totals (plain rows, gold Grand Total bar — like the PDF) ----
         put(r, _cPrice, 'Total Value:', boldRight);
-        put(r, _cTotal, details.subtotal, rightNum);
+        put(r, _cTotal, details.subtotal, num_);
         r++;
         if (q.taxPercent > 0) {
           put(r, _cPrice, 'GST@ ${_pct(q.taxPercent)}%:', boldRight);
-          put(r, _cTotal, details.taxAmount, rightNum);
+          put(r, _cTotal, details.taxAmount, num_);
           r++;
         }
         if (q.deliveryCharges > 0) {
           put(r, _cPrice, 'Delivery Charges & Installation:', boldRight);
-          put(r, _cTotal, q.deliveryCharges, rightNum);
+          put(r, _cTotal, q.deliveryCharges, num_);
           r++;
         }
+        put(r, _cDesc, '', goldFill);
+        put(r, _cQty, '', goldFill);
         put(r, _cPrice, 'Grand Total Value:', goldBoldRight);
-        put(r, _cTotal, details.grandTotal, goldBoldRightNum);
-        r += 2;
+        put(r, _cTotal, details.grandTotal, goldBoldNum);
+        r++;
 
-        // ---- Disclaimer ----
-        if (q.terms.trim().isNotEmpty) {
-          put(r, _cPhoto, 'Disclaimer', bold);
+        // ---- Disclaimer (column B, 3 blank rows above, like the ref) ----
+        r += 3;
+        final terms = q.terms.trim();
+        final notes = q.notes.trim();
+        if (terms.isNotEmpty || notes.isNotEmpty) {
+          // The disclaimer sits on a white band like the reference.
+          void whiteBand(int row) {
+            for (var c = _cCode; c <= _cTotal; c++) {
+              sheet.getRangeByIndex(row, c).cellStyle = whiteFill;
+            }
+          }
+
+          whiteBand(r);
+          put(r, _cCode, 'Disclaimer', boldWhite);
           r++;
-          for (final line in q.terms.split('\n')) {
+          for (final line in terms.split('\n')) {
             if (line.trim().isEmpty) continue;
-            put(r, _cPhoto, line.trim());
+            whiteBand(r);
+            put(r, _cCode, line.trim(), regularWhite);
             r++;
           }
+          for (final line in notes.split('\n')) {
+            if (line.trim().isEmpty) continue;
+            whiteBand(r);
+            put(r, _cCode, line.trim(), regularWhite);
+            r++;
+          }
+        }
+
+        // ---- Signature rules: A:B and D:F underlines, labels beneath ----
+        void signatures(String left, String right) {
+          rule(r, _cSno, _cCode);
+          rule(r, _cQty, _cTotal);
+          r++;
+          put(r, _cCode, left, regular);
+          put(r, _cPrice, right, regular);
           r++;
         }
 
-        // ---- Signatures ----
-        put(r, _cPhoto, 'Sales Manager', bold);
-        put(r, _cPrice, 'Account Manager', bold);
-        r++;
-        put(r, _cPhoto, 'For Client');
-        put(r, _cPrice, 'Internal');
-        r += 2;
+        r += 5;
+        signatures('Sales Manager', 'Account Manager');
+        r += 3;
+        signatures('For Client', 'Internal');
 
-        // ---- Footer ----
-        put(r, _cPhoto, company.name, bold);
+        // ---- Footer: rule across, company name, two office columns ----
+        r += 3;
+        rule(r, _cSno, _cTotal);
         r++;
-        put(r, _cPhoto, company.headOfficeLabel, bold);
-        put(r, _cPrice, company.branchOfficeLabel, bold);
+        put(r, _cCode, company.name, companyName);
         r++;
-        final hoLines = company.headOfficeAddress.split('\n');
-        final brLines = company.branchOfficeAddress.split('\n');
+        put(r, _cCode, company.headOfficeLabel, bold);
+        put(r, _cQty, company.branchOfficeLabel, bold);
+        r++;
+        final hoLines = company.headOfficeAddress
+            .split('\n')
+            .where((l) => l.trim().isNotEmpty)
+            .toList();
+        final brLines = company.branchOfficeAddress
+            .split('\n')
+            .where((l) => l.trim().isNotEmpty)
+            .toList();
         for (var i = 0; i < hoLines.length || i < brLines.length; i++) {
-          if (i < hoLines.length) put(r, _cPhoto, hoLines[i].trim());
-          if (i < brLines.length) put(r, _cPrice, brLines[i].trim());
+          if (i < hoLines.length) put(r, _cCode, hoLines[i].trim(), regular);
+          if (i < brLines.length) put(r, _cQty, brLines[i].trim(), regular);
           r++;
         }
-        put(r, _cPhoto, company.headOfficeTel);
-        put(r, _cPrice, company.branchOfficeTel);
+        put(r, _cCode, company.headOfficeTel, regular);
+        put(r, _cQty, company.branchOfficeTel, regular);
         r++;
-        put(r, _cPhoto, company.website, blueBold);
-        put(r, _cPrice, company.email, blueBold);
+        putHyperlink(r, _cCode, company.website, company.website);
+        putHyperlink(r, _cQty, company.email, company.email);
+
+        // Page setup like the reference: portrait, centered horizontally,
+        // and scaled to one page wide so the Total column never spills onto
+        // its own page when saving/printing to PDF.
+        sheet.pageSetup
+          ..orientation = xlsio.ExcelPageOrientation.portrait
+          ..isCenterHorizontally = true
+          ..isFitToPage = true
+          ..fitToPagesWide = 1
+          ..fitToPagesTall = 0
+          ..leftMargin = 0.25
+          ..rightMargin = 0.25
+          ..topMargin = 0.5
+          ..bottomMargin = 0.5;
 
         final bytes = workbook.saveAsStream();
         workbook.dispose();

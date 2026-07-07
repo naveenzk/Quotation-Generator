@@ -79,7 +79,7 @@ class PdfService {
           _disclaimer(details),
           pw.SizedBox(height: 56),
           _signatureRow('Sales Manager', 'Account Manager'),
-          pw.SizedBox(height: 40),
+          pw.SizedBox(height: 60),
           _signatureRow('For Client', 'Internal'),
           pw.SizedBox(height: 48),
           _companyFooter(company),
@@ -125,9 +125,12 @@ class PdfService {
     }
   }
 
-  pw.TextStyle get _regular => const pw.TextStyle(fontSize: _fontSize);
-  pw.TextStyle get _bold =>
-      pw.TextStyle(fontSize: _fontSize, fontWeight: pw.FontWeight.bold);
+  pw.TextStyle get _regular =>
+      const pw.TextStyle(fontSize: _fontSize, lineSpacing: 1.4);
+  pw.TextStyle get _bold => pw.TextStyle(
+      fontSize: _fontSize,
+      fontWeight: pw.FontWeight.bold,
+      lineSpacing: 1.4);
 
   // ---------------------------------------------------------------- header
 
@@ -243,12 +246,11 @@ class PdfService {
   }
 
   /// "S. No. | Item Code | Description | Qty | Unit price | Total" with a
-  /// rule above and below, exactly as in the reference.
+  /// rule below only.
   pw.Widget _columnHeaderRow() {
     return pw.Container(
       decoration: const pw.BoxDecoration(
         border: pw.Border(
-          top: pw.BorderSide(width: 1, color: _black),
           bottom: pw.BorderSide(width: 0.75, color: _black),
         ),
       ),
@@ -336,13 +338,18 @@ class PdfService {
     final warrantyIdx =
         allLines.indexWhere((l) => l.trim().toLowerCase().startsWith('warranty'));
 
+    // Small gap under every description line — slightly airier than the
+    // reference's solid text block.
+    pw.Widget spaced(pw.Widget child) => pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 1.4), child: child);
+
     final descChildren = <pw.Widget>[
       if (item.category.isNotEmpty)
-        pw.Text(item.category, style: _bold),
-      pw.Text(item.itemCode, style: _bold),
+        spaced(pw.Text(item.category, style: _bold)),
+      spaced(pw.Text(item.itemCode, style: _bold)),
       for (var i = 0; i < allLines.length; i++) ...[
         if (i == warrantyIdx && i > 0) pw.SizedBox(height: _lineHeight),
-        _descLine(allLines[i]),
+        spaced(_descLine(allLines[i])),
       ],
     ];
 
@@ -359,7 +366,7 @@ class PdfService {
           // unpositioned in the Stack and is offset with padding).
           if (item.isOptional)
             pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 52),
+              padding: const pw.EdgeInsets.only(top: 36),
               child: pw.Transform.rotateBox(
                 angle: 1.5708, // 90° counter-clockwise, reads bottom-up
                 child: pw.Text(
@@ -502,23 +509,23 @@ class PdfService {
           row('Delivery Charges & Installation:',
               _amount.format(q.deliveryCharges)),
         // Gold grand total bar spanning from the Item Code column to the
-        // right edge (x=184..591 in the reference).
+        // right edge (x=184..591 in the reference). Label and value columns
+        // mirror the plain totals rows so everything lines up.
         pw.Row(
           children: [
             pw.SizedBox(width: _wSno + _wCode),
             pw.Expanded(
               child: pw.Container(
                 color: _gold,
-                padding: const pw.EdgeInsets.symmetric(
-                    horizontal: 2, vertical: 1.2),
+                padding: const pw.EdgeInsets.symmetric(vertical: 1.2),
                 child: pw.Row(
                   children: [
-                    pw.Expanded(
+                    pw.SizedBox(
+                      width: _wDesc,
                       child: pw.Text('Grand Total Value:',
                           style: _bold, textAlign: pw.TextAlign.right),
                     ),
-                    pw.SizedBox(
-                      width: _wTotal + 18,
+                    pw.Expanded(
                       child: pw.Text(_amount.format(d.grandTotal),
                           style: _bold, textAlign: pw.TextAlign.right),
                     ),
