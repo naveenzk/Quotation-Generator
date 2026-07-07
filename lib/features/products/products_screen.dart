@@ -7,13 +7,16 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../shared/widgets/common.dart';
-import '../categories/categories_screen.dart' show categoriesStreamProvider;
+import '../categories/categories_screen.dart';
 import 'product_editor.dart';
 
 final _searchProvider = StateProvider<String>((ref) => '');
 final _categoryFilterProvider = StateProvider<int?>((ref) => null);
 final _sortProvider =
     StateProvider<ProductSort>((ref) => ProductSort.nameAsc);
+
+/// 0 = Furniture tab, 1 = Categories tab.
+final _tabProvider = StateProvider<int>((ref) => 0);
 
 final productsStreamProvider =
     StreamProvider<List<ProductDetails>>((ref) {
@@ -24,23 +27,120 @@ final productsStreamProvider =
       );
 });
 
+/// Merged catalog screen: Furniture and Categories as tabs of one screen.
+/// Search/filter/sort controls live inside the table card, above the header.
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final products = ref.watch(productsStreamProvider);
-    final categories = ref.watch(categoriesStreamProvider).value ?? [];
-    final categoryFilter = ref.watch(_categoryFilterProvider);
-    final sort = ref.watch(_sortProvider);
-    final currency = ref.watch(currencyProvider);
+    final tab = ref.watch(_tabProvider);
 
     return PageScaffold(
       title: 'Furniture',
-      subtitle: 'Product catalog',
+      subtitle: 'Product catalog & categories',
       actions: [
+        _SegTabs(
+          tabs: const [
+            (icon: Icons.chair_outlined, label: 'Furniture'),
+            (icon: Icons.category_outlined, label: 'Categories'),
+          ],
+          selected: tab,
+          onChanged: (i) => ref.read(_tabProvider.notifier).state = i,
+        ),
+      ],
+      body: tab == 0 ? const _FurnitureTable() : const CategoriesPanel(),
+    );
+  }
+}
+
+/// Pill-style tab switcher used at the top of the merged screen.
+class _SegTabs extends StatelessWidget {
+  const _SegTabs({
+    required this.tabs,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<({IconData icon, String label})> tabs;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < tabs.length; i++)
+            InkWell(
+              onTap: () => onChanged(i),
+              borderRadius: BorderRadius.circular(7),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: i == selected ? colors.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                      color: i == selected
+                          ? colors.border
+                          : Colors.transparent),
+                ),
+                child: Row(
+                  children: [
+                    Icon(tabs[i].icon,
+                        size: 15,
+                        color: i == selected
+                            ? colors.primary
+                            : colors.textSecondary),
+                    const SizedBox(width: 6),
+                    Text(
+                      tabs[i].label,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: i == selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: i == selected
+                            ? colors.text
+                            : colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FurnitureTable extends ConsumerWidget {
+  const _FurnitureTable();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final products = ref.watch(productsStreamProvider);
+    final currency = ref.watch(currencyProvider);
+    final categories = ref.watch(categoriesStreamProvider).value ?? [];
+    final categoryFilter = ref.watch(_categoryFilterProvider);
+    final sort = ref.watch(_sortProvider);
+    final th = tableHeaderStyle(context);
+    final list = products.value ?? const <ProductDetails>[];
+
+    return TableCard(
+      toolbar: [
         SearchField(
-          hint: 'Search products…',
+          hint: 'Search furniture…',
           onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
           width: 260,
         ),
@@ -50,9 +150,12 @@ class ProductsScreen extends ConsumerWidget {
           initialSelection: categoryFilter,
           hintText: 'All categories',
           requestFocusOnTap: false,
+          textStyle: const TextStyle(fontSize: 13),
           inputDecorationTheme: const InputDecorationTheme(
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 12),
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            constraints: BoxConstraints(maxHeight: 40),
           ),
           dropdownMenuEntries: [
             const DropdownMenuEntry<int?>(
@@ -88,16 +191,28 @@ class ProductsScreen extends ConsumerWidget {
             child: Icon(Icons.sort),
           ),
         ),
-        const SizedBox(width: 8),
+        const Spacer(),
         FilledButton.icon(
           onPressed: () => showProductEditor(context, ref),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Add Furniture'),
         ),
       ],
+      header: Row(
+        children: [
+          SizedBox(width: 34, child: Text('#', style: th)),
+          const SizedBox(width: 44),
+          Expanded(child: Text('Furniture Name', style: th)),
+          Expanded(child: Text('Category', style: th)),
+          Expanded(child: Text('Unit Price', style: th)),
+          Expanded(child: Text('Action', style: th)),
+        ],
+      ),
+      footerText: 'Showing ${list.length} of ${list.length} entries',
       body: products.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Failed to load products: $e')),
+        error: (e, _) =>
+            Center(child: Text('Failed to load products: $e')),
         data: (list) {
           if (list.isEmpty) {
             return EmptyState(
@@ -112,17 +227,11 @@ class ProductsScreen extends ConsumerWidget {
               ),
             );
           }
-          return GridView.builder(
-            gridDelegate:
-                const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 220,
-              mainAxisExtent: 250,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            ),
+          return ListView.separated(
             itemCount: list.length,
-            itemBuilder: (context, i) =>
-                _ProductCard(details: list[i], currency: currency),
+            separatorBuilder: (a, b) => const Divider(height: 1),
+            itemBuilder: (context, i) => _ProductRow(
+                index: i, details: list[i], currency: currency),
           );
         },
       ),
@@ -130,92 +239,97 @@ class ProductsScreen extends ConsumerWidget {
   }
 }
 
-class _ProductCard extends ConsumerWidget {
-  const _ProductCard({required this.details, required this.currency});
+class _ProductRow extends ConsumerWidget {
+  const _ProductRow({
+    required this.index,
+    required this.details,
+    required this.currency,
+  });
 
+  final int index;
   final ProductDetails details;
   final String currency;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
     final p = details.product;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => showProductEditor(context, ref, productId: p.id),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return InkWell(
+      onTap: () => showProductEditor(context, ref, productId: p.id),
+      hoverColor: colors.surface.withValues(alpha: 0.5),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        child: Row(
           children: [
-            Stack(
-              children: [
-                StoredImage(
-                  path: details.primaryImage,
-                  height: 120,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-                if (!p.isActive)
-                  Positioned(
-                    top: 6,
-                    left: 6,
-                    child: StatusChip(
-                        label: 'Archived',
-                        color: Colors.grey.shade700),
-                  ),
-                if (details.images.length > 1)
-                  Positioned(
-                    bottom: 6,
-                    right: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(4),
+            SizedBox(
+                width: 34,
+                child: Text('${index + 1}',
+                    style: const TextStyle(fontSize: 12.5))),
+            StoredImage(
+              path: details.primaryImage,
+              width: 36,
+              height: 36,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(p.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13)),
                       ),
-                      child: Text('${details.images.length} photos',
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 10)),
-                    ),
+                      if (!p.isActive)
+                        const Padding(
+                          padding: EdgeInsets.only(left: 8),
+                          child: StatusChip(
+                              label: 'Archived', color: Colors.grey),
+                        ),
+                    ],
                   ),
-              ],
+                  Text(p.productCode,
+                      style: TextStyle(
+                          fontSize: 11, color: colors.textSecondary)),
+                ],
+              ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(p.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 13)),
-                    const SizedBox(height: 2),
-                    Text('${p.productCode}  ·  ${details.categoryName}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textSecondary)),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            Formatters.money(p.sellingPrice,
-                                symbol: currency),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: AppTheme.accent),
-                          ),
-                        ),
-                        _CardMenu(details: details),
-                      ],
-                    ),
-                  ],
-                ),
+              child: Text(details.categoryName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5)),
+            ),
+            Expanded(
+              child: Text(
+                Formatters.money(p.sellingPrice, symbol: currency),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w600, fontSize: 12.5),
+              ),
+            ),
+            Expanded(
+              child: Row(
+                children: [
+                  IconButton(
+                    iconSize: 17,
+                    tooltip: 'Edit',
+                    icon: Icon(Icons.edit_outlined, color: colors.primary),
+                    onPressed: () =>
+                        showProductEditor(context, ref, productId: p.id),
+                  ),
+                  IconButton(
+                    iconSize: 17,
+                    tooltip: 'Delete',
+                    icon: Icon(Icons.delete_outline, color: colors.danger),
+                    onPressed: () => _delete(context, ref),
+                  ),
+                ],
               ),
             ),
           ],
@@ -223,53 +337,20 @@ class _ProductCard extends ConsumerWidget {
       ),
     );
   }
-}
 
-class _CardMenu extends ConsumerWidget {
-  const _CardMenu({required this.details});
-
-  final ProductDetails details;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return PopupMenuButton<String>(
-      tooltip: 'Actions',
-      iconSize: 20,
-      onSelected: (action) async {
-        final repo = ref.read(productRepositoryProvider);
-        switch (action) {
-          case 'edit':
-            await showProductEditor(context, ref,
-                productId: details.product.id);
-          case 'duplicate':
-            final result = await repo.duplicate(details.product.id);
-            if (!context.mounted) return;
-            result.when(
-              success: (p) =>
-                  showSuccess(context, 'Duplicated as ${p.productCode}'),
-              failure: (msg, [_]) => showError(context, msg),
-            );
-          case 'delete':
-            final confirmed = await confirmDialog(
-              context,
-              title: 'Delete product?',
-              message:
-                  '"${details.product.name}" will be permanently deleted.',
-            );
-            if (!confirmed || !context.mounted) return;
-            final result = await repo.delete(details.product.id);
-            if (!context.mounted) return;
-            result.when(
-              success: (_) => showSuccess(context, 'Product deleted'),
-              failure: (msg, [_]) => showError(context, msg),
-            );
-        }
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: 'edit', child: Text('Edit')),
-        PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
-        PopupMenuItem(value: 'delete', child: Text('Delete')),
-      ],
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await confirmDialog(
+      context,
+      title: 'Delete product?',
+      message: '"${details.product.name}" will be permanently deleted.',
+    );
+    if (!confirmed || !context.mounted) return;
+    final result =
+        await ref.read(productRepositoryProvider).delete(details.product.id);
+    if (!context.mounted) return;
+    result.when(
+      success: (_) => showSuccess(context, 'Product deleted'),
+      failure: (msg, [_]) => showError(context, msg),
     );
   }
 }

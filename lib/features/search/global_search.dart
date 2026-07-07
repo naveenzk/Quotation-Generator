@@ -129,20 +129,21 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
                 child: Text('Search failed: $e'),
               ),
               data: (hits) {
+                final colors = AppColors.of(context);
                 if (query.trim().length < 2) {
-                  return const Padding(
-                    padding: EdgeInsets.all(24),
+                  return Padding(
+                    padding: const EdgeInsets.all(24),
                     child: Text('Type at least 2 characters to search',
                         style:
-                            TextStyle(color: AppTheme.textSecondary)),
+                            TextStyle(color: colors.textSecondary)),
                   );
                 }
                 if (hits.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(24),
+                  return Padding(
+                    padding: const EdgeInsets.all(24),
                     child: Text('No results found',
                         style:
-                            TextStyle(color: AppTheme.textSecondary)),
+                            TextStyle(color: colors.textSecondary)),
                   );
                 }
                 return ListView.builder(
@@ -158,7 +159,7 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
                               height: 36,
                               borderRadius: BorderRadius.circular(6))
                           : Icon(hit.icon,
-                              color: AppTheme.textSecondary),
+                              color: colors.textSecondary),
                       title: Text(hit.title,
                           style: const TextStyle(
                               fontWeight: FontWeight.w600,
@@ -168,9 +169,9 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 12)),
                       trailing: Text(hit.type,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 11,
-                              color: AppTheme.textSecondary)),
+                              color: colors.textSecondary)),
                       onTap: () => _open(context, hit),
                     );
                   },

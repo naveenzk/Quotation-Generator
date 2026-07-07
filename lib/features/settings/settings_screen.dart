@@ -385,11 +385,11 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'A backup contains the database and all product images. '
           'After restoring or importing, restart the application.',
-          style:
-              TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          style: TextStyle(
+              fontSize: 12, color: AppColors.of(context).textSecondary),
         ),
       ],
     );

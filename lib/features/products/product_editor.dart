@@ -339,26 +339,29 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
         InkWell(
           onTap: _pickImages,
           borderRadius: BorderRadius.circular(8),
-          child: Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(
-              border: Border.all(color: AppTheme.border),
-              borderRadius: BorderRadius.circular(8),
-              color: AppTheme.surfaceGrey,
-            ),
-            child: const Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.add_photo_alternate_outlined,
-                    size: 20, color: AppTheme.textSecondary),
-                SizedBox(height: 3),
-                Text('Add',
-                    style: TextStyle(
-                        fontSize: 11, color: AppTheme.textSecondary)),
-              ],
-            ),
-          ),
+          child: Builder(builder: (context) {
+            final colors = AppColors.of(context);
+            return Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                border: Border.all(color: colors.border),
+                borderRadius: BorderRadius.circular(8),
+                color: colors.surface,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_photo_alternate_outlined,
+                      size: 20, color: colors.textSecondary),
+                  const SizedBox(height: 3),
+                  Text('Add',
+                      style: TextStyle(
+                          fontSize: 11, color: colors.textSecondary)),
+                ],
+              ),
+            );
+          }),
         ),
       ],
     );

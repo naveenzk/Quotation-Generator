@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database/app_database.dart';
@@ -67,3 +68,12 @@ final currencyProvider = Provider<String>((ref) {
 /// Reactive company info.
 final companyInfoProvider = StreamProvider<CompanyInfo?>(
     (ref) => ref.watch(settingsRepositoryProvider).watchCompanyInfo());
+
+/// Light/dark mode, persisted in the settings key-value store.
+final themeModeProvider = Provider<ThemeMode>((ref) {
+  final settings = ref.watch(settingsProvider).value;
+  return settings?[SettingKeys.themeMode] == 'dark'
+      ? ThemeMode.dark
+      : ThemeMode.light;
+});
+

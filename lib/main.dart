@@ -22,6 +22,8 @@ class QuotationGeneratorApp extends ConsumerWidget {
       title: 'Quotation Generator',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
       builder: (context, child) {
         return bootstrap.when(

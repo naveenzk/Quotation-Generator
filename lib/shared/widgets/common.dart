@@ -21,11 +21,12 @@ class PageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          padding: const EdgeInsets.fromLTRB(28, 22, 28, 16),
           child: Row(
             children: [
               Expanded(
@@ -34,14 +35,16 @@ class PageScaffold extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w700)),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2)),
                     if (subtitle != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 1),
+                        padding: const EdgeInsets.only(top: 2),
                         child: Text(subtitle!,
-                            style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary)),
+                            style: TextStyle(
+                                fontSize: 12.5,
+                                color: colors.textSecondary)),
                       ),
                   ],
                 ),
@@ -52,7 +55,7 @@ class PageScaffold extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
             child: body,
           ),
         ),
@@ -115,13 +118,14 @@ class StoredImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     Widget fallback() => Container(
           width: width,
           height: height,
-          color: AppTheme.surfaceGrey,
+          color: colors.surface,
           alignment: Alignment.center,
           child: Icon(fallbackIcon,
-              color: AppTheme.textSecondary,
+              color: colors.textSecondary,
               size: (height ?? 48) * 0.45),
         );
 
@@ -162,27 +166,138 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 42, color: AppTheme.border),
-          const SizedBox(height: 10),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 30, color: colors.textSecondary),
+          ),
+          const SizedBox(height: 16),
           Text(title,
               style: const TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w600)),
+                  fontSize: 15, fontWeight: FontWeight.w600)),
           if (message != null)
             Padding(
-              padding: const EdgeInsets.only(top: 3),
+              padding: const EdgeInsets.only(top: 4),
               child: Text(message!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 12, color: AppTheme.textSecondary)),
+                  style: TextStyle(
+                      fontSize: 12.5, color: colors.textSecondary)),
             ),
           if (action != null)
-            Padding(padding: const EdgeInsets.only(top: 14), child: action!),
+            Padding(padding: const EdgeInsets.only(top: 18), child: action!),
         ],
       ),
+    );
+  }
+}
+
+/// Shared list-page card: toolbar row (search/filters/actions) on top,
+/// optional column-header row, the list body, and an entry-count footer.
+/// Keeps Furniture, Categories and Quotations visually consistent.
+class TableCard extends StatelessWidget {
+  const TableCard({
+    super.key,
+    this.toolbar = const [],
+    this.header,
+    required this.body,
+    this.footerText,
+  });
+
+  /// Widgets laid out in a row above the table header.
+  final List<Widget> toolbar;
+
+  /// Column-header row content (rendered on the surface-tinted strip).
+  final Widget? header;
+
+  final Widget body;
+  final String? footerText;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (toolbar.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: toolbar),
+            ),
+          if (header != null)
+            Container(
+              color: colors.surface,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: header,
+            ),
+          Expanded(child: body),
+          if (footerText != null)
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: colors.border)),
+              ),
+              child: Text(
+                footerText!,
+                style: TextStyle(
+                    fontSize: 11.5, color: colors.textSecondary),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Header cell text style for [TableCard] column headers.
+TextStyle tableHeaderStyle(BuildContext context) => TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: AppColors.of(context).textSecondary,
+    );
+
+/// Section heading in the reference style: accent-colored icon + bold label,
+/// with optional trailing widgets (e.g. an "Add Item" button).
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.trailing = const [],
+  });
+
+  final IconData icon;
+  final String title;
+  final List<Widget> trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: colors.primary),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(title,
+              style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: colors.text)),
+        ),
+        ...trailing,
+      ],
     );
   }
 }
@@ -200,8 +315,8 @@ class StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
       ),
       child: Text(label.toUpperCase(),
           style: TextStyle(

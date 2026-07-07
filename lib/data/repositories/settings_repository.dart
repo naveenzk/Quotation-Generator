@@ -12,6 +12,7 @@ abstract final class SettingKeys {
   static const seeded = 'seeded';
   static const defaultSalesperson = 'default_salesperson';
   static const deliveryCharges = 'default_delivery_charges';
+  static const themeMode = 'theme_mode';
 }
 
 abstract final class AppDefaults {

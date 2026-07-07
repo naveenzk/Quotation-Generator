@@ -1,208 +1,320 @@
 import 'package:flutter/material.dart';
 
-/// Application theme — professional desktop look:
-/// white background, light grey cards, brown accent, rounded corners.
+/// Brightness-aware color palette.
+///
+/// Light — "Soft Blue": near-white slate canvas, white cards, blue accent.
+/// Dark — "Deep Slate": deep navy canvas, slate cards, indigo accent.
+/// Look up the active palette with [AppColors.of].
+class AppColors {
+  const AppColors({
+    required this.primary,
+    required this.primaryHover,
+    required this.onPrimary,
+    required this.success,
+    required this.danger,
+    required this.background,
+    required this.card,
+    required this.surface,
+    required this.border,
+    required this.text,
+    required this.textSecondary,
+    required this.grandTotal,
+  });
+
+  final Color primary;
+  final Color primaryHover;
+  final Color onPrimary;
+  final Color success;
+  final Color danger;
+  final Color background;
+
+  /// Cards, dialogs, top bar, inputs.
+  final Color card;
+
+  /// Table headers, input fill on tinted panels, hover fills.
+  final Color surface;
+  final Color border;
+  final Color text;
+  final Color textSecondary;
+
+  /// Emphasis color for the grand-total amount (red in light, indigo in dark
+  /// — matches the reference design).
+  final Color grandTotal;
+
+  static const light = AppColors(
+    primary: Color(0xFF2563EB),
+    primaryHover: Color(0xFF1D4ED8),
+    onPrimary: Colors.white,
+    success: Color(0xFF16A34A),
+    danger: Color(0xFFDC2626),
+    background: Color(0xFFEEF2F7),
+    card: Color(0xFFFFFFFF),
+    surface: Color(0xFFF1F5F9),
+    border: Color(0xFFE2E8F0),
+    text: Color(0xFF0F172A),
+    textSecondary: Color(0xFF64748B),
+    grandTotal: Color(0xFFDC2626),
+  );
+
+  static const dark = AppColors(
+    primary: Color(0xFF6366F1),
+    primaryHover: Color(0xFF4F46E5),
+    onPrimary: Colors.white,
+    success: Color(0xFF4ADE80),
+    danger: Color(0xFFF87171),
+    background: Color(0xFF0B1220),
+    card: Color(0xFF141D2F),
+    surface: Color(0xFF1D2940),
+    border: Color(0xFF2A3752),
+    text: Color(0xFFE6EAF2),
+    textSecondary: Color(0xFF93A0B8),
+    grandTotal: Color(0xFF8B8DF7),
+  );
+
+  static AppColors of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
+}
+
+/// Application theme — modern desktop look matching the FurniPro reference:
+/// soft slate canvas, bordered white/slate cards, blue/indigo accent,
+/// Inter typography, light and dark variants.
 abstract final class AppTheme {
-  static const Color accent = Color(0xFF795548); // brown
-  static const Color accentDark = Color(0xFF5D4037);
-  static const Color gold = Color(0xFFF5A800); // brand gold (from logo)
-  static const Color background = Color(0xFFFFFFFF);
-  static const Color surfaceGrey = Color(0xFFF5F5F7);
-  static const Color cardGrey = Color(0xFFFAFAFC);
-  static const Color border = Color(0xFFE4E4E9);
-  static const Color textPrimary = Color(0xFF1E1E24);
-  static const Color textSecondary = Color(0xFF6B6B76);
+  static const String fontFamily = 'Inter';
 
-  static const double radius = 10;
-  static const double radiusSmall = 8;
+  static const double radius = 12;
+  static const double radiusSmall = 7;
 
-  static ThemeData light() {
+  static TextStyle _ts(double size, FontWeight weight, Color color) =>
+      TextStyle(
+          fontFamily: fontFamily,
+          fontSize: size,
+          fontWeight: weight,
+          color: color);
+
+  static ThemeData light() => _build(AppColors.light, Brightness.light);
+  static ThemeData dark() => _build(AppColors.dark, Brightness.dark);
+
+  static ThemeData _build(AppColors c, Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: accent,
-      brightness: Brightness.light,
-      surface: background,
+      seedColor: c.primary,
+      brightness: brightness,
+      surface: c.card,
     ).copyWith(
-      primary: accent,
-      secondary: gold,
-      surfaceContainerLowest: background,
-      surfaceContainerLow: cardGrey,
-      surfaceContainer: surfaceGrey,
-      outlineVariant: border,
+      primary: c.primary,
+      secondary: c.primary,
+      error: c.danger,
+      onSurface: c.text,
+      surfaceContainerLowest: c.card,
+      surfaceContainerLow: c.card,
+      surfaceContainer: c.surface,
+      surfaceContainerHigh: c.surface,
+      outline: c.border,
+      outlineVariant: c.border,
     );
 
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+      fontFamily: fontFamily,
+      scaffoldBackgroundColor: c.background,
       visualDensity: VisualDensity.compact,
       splashFactory: NoSplash.splashFactory,
     );
 
-    final radiusShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-    );
+    TextStyle ts(double size, FontWeight weight, [Color? color]) =>
+        _ts(size, weight, color ?? c.text);
 
     return base.copyWith(
-      // Hardcoded (rather than base.textTheme.apply(fontSizeFactor: ...)) because
-      // ThemeData.textTheme only carries color at this point — Flutter merges in
-      // locale-dependent font sizes later, so every size here would be null and
-      // TextStyle.apply() asserts on that when fontSizeFactor != 1.0.
-      textTheme: const TextTheme(
-        displayLarge: TextStyle(fontSize: 52, color: textPrimary),
-        displayMedium: TextStyle(fontSize: 41, color: textPrimary),
-        displaySmall: TextStyle(fontSize: 33, color: textPrimary),
-        headlineLarge: TextStyle(fontSize: 29, color: textPrimary),
-        headlineMedium: TextStyle(fontSize: 26, color: textPrimary),
-        headlineSmall: TextStyle(fontSize: 22, color: textPrimary),
-        titleLarge:
-            TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textPrimary),
-        titleMedium:
-            TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
-        titleSmall:
-            TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: textPrimary),
-        bodyLarge: TextStyle(fontSize: 15, color: textPrimary),
-        bodyMedium: TextStyle(fontSize: 13, color: textPrimary),
-        bodySmall: TextStyle(fontSize: 11, color: textPrimary),
-        labelLarge:
-            TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: textPrimary),
-        labelMedium:
-            TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: textPrimary),
-        labelSmall:
-            TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: textPrimary),
+      // Sizes are hardcoded (rather than base.textTheme.apply(fontSizeFactor))
+      // because ThemeData.textTheme only carries color at this point — Flutter
+      // merges in locale-dependent geometry later, so every fontSize here
+      // would be null and TextStyle.apply() asserts on that.
+      textTheme: TextTheme(
+        displayLarge: ts(52, FontWeight.w400),
+        displayMedium: ts(41, FontWeight.w400),
+        displaySmall: ts(33, FontWeight.w400),
+        headlineLarge: ts(29, FontWeight.w600),
+        headlineMedium: ts(26, FontWeight.w600),
+        headlineSmall: ts(22, FontWeight.w600),
+        titleLarge: ts(18, FontWeight.w700),
+        titleMedium: ts(14, FontWeight.w600),
+        titleSmall: ts(13, FontWeight.w500),
+        bodyLarge: ts(15, FontWeight.w400),
+        bodyMedium: ts(13, FontWeight.w400),
+        bodySmall: ts(11.5, FontWeight.w400, c.textSecondary),
+        labelLarge: ts(13, FontWeight.w500),
+        labelMedium: ts(11.5, FontWeight.w500),
+        labelSmall: ts(10.5, FontWeight.w500, c.textSecondary),
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: textPrimary,
+      iconTheme: IconThemeData(color: c.textSecondary),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.card,
+        foregroundColor: c.text,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        toolbarHeight: 48,
-        titleTextStyle: TextStyle(
-          color: textPrimary,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        toolbarHeight: 52,
+        titleTextStyle: ts(15, FontWeight.w600),
       ),
       cardTheme: CardThemeData(
-        color: cardGrey,
+        color: c.card,
         elevation: 0,
-        shape: radiusShape.copyWith(
-          side: const BorderSide(color: border),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: BorderSide(color: c.border),
         ),
         margin: EdgeInsets.zero,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: background,
+        backgroundColor: c.card,
+        surfaceTintColor: Colors.transparent,
+        elevation: 12,
+        shadowColor: const Color(0x330F172A),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: c.border),
         ),
+        titleTextStyle: ts(16, FontWeight.w700),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: accent,
-          foregroundColor: Colors.white,
-          textStyle: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w600),
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
+          disabledBackgroundColor: c.primary.withValues(alpha: 0.4),
+          disabledForegroundColor: c.onPrimary.withValues(alpha: 0.7),
+          textStyle: ts(13, FontWeight.w600, c.onPrimary),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusSmall),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        ).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return c.primary.withValues(alpha: 0.4);
+            }
+            return states.contains(WidgetState.hovered)
+                ? c.primaryHover
+                : c.primary;
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: accent,
-          textStyle: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w600),
-          side: const BorderSide(color: border),
+          foregroundColor: c.text,
+          backgroundColor: c.card,
+          textStyle: ts(13, FontWeight.w500),
+          side: BorderSide(color: c.border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusSmall),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        ).copyWith(
+          overlayColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.hovered) ? c.surface : null),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: accent,
-          textStyle: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w600),
+          foregroundColor: c.primary,
+          textStyle: ts(13, FontWeight.w600, c.primary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radiusSmall),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceGrey,
+        fillColor: c.card,
         isDense: true,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        hintStyle: const TextStyle(fontSize: 13, color: textSecondary),
-        labelStyle: const TextStyle(fontSize: 13, color: textSecondary),
+        hintStyle: ts(13, FontWeight.w400, c.textSecondary),
+        labelStyle: ts(13, FontWeight.w400, c.textSecondary),
+        helperStyle: ts(11, FontWeight.w400, c.textSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusSmall),
-          borderSide: const BorderSide(color: border),
+          borderSide: BorderSide(color: c.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusSmall),
-          borderSide: const BorderSide(color: border),
+          borderSide: BorderSide(color: c.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusSmall),
-          borderSide: const BorderSide(color: accent, width: 1.5),
+          borderSide: BorderSide(color: c.primary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusSmall),
-          borderSide: BorderSide(color: base.colorScheme.error),
+          borderSide: BorderSide(color: c.danger),
         ),
+        hoverColor: c.surface.withValues(alpha: 0.5),
       ),
-      dividerTheme: const DividerThemeData(color: border, thickness: 1),
-      navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: surfaceGrey,
-        selectedIconTheme: const IconThemeData(color: accent, size: 20),
-        selectedLabelTextStyle: const TextStyle(
-          color: accent,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedIconTheme: const IconThemeData(color: textSecondary, size: 20),
-        unselectedLabelTextStyle:
-            const TextStyle(color: textSecondary, fontSize: 12.5),
-        indicatorColor: accent.withValues(alpha: 0.12),
+      dividerTheme: DividerThemeData(color: c.border, thickness: 1),
+      checkboxTheme: CheckboxThemeData(
+        side: BorderSide(color: c.border, width: 1.4),
+        fillColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? c.primary
+                : Colors.transparent),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        contentTextStyle: const TextStyle(fontSize: 13, color: Colors.white),
+        backgroundColor: c.text,
+        contentTextStyle: ts(13, FontWeight.w500, c.background),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusSmall),
         ),
       ),
       dataTableTheme: DataTableThemeData(
-        headingRowColor: WidgetStateProperty.all(surfaceGrey),
-        headingTextStyle: const TextStyle(
-          fontWeight: FontWeight.w600,
-          color: textPrimary,
-          fontSize: 12,
-        ),
-        dataTextStyle: const TextStyle(color: textPrimary, fontSize: 12),
-        dataRowMinHeight: 40,
-        dataRowMaxHeight: 44,
-        headingRowHeight: 36,
-        horizontalMargin: 14,
-        columnSpacing: 20,
+        headingRowColor: WidgetStateProperty.all(c.surface),
+        headingTextStyle: ts(12, FontWeight.w600),
+        dataTextStyle: ts(12.5, FontWeight.w400),
+        dataRowMinHeight: 42,
+        dataRowMaxHeight: 48,
+        headingRowHeight: 38,
+        horizontalMargin: 16,
+        columnSpacing: 24,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: surfaceGrey,
-        side: const BorderSide(color: border),
-        labelStyle: const TextStyle(fontSize: 12, color: textPrimary),
+        backgroundColor: c.surface,
+        selectedColor: c.primary.withValues(alpha: 0.15),
+        side: BorderSide(color: c.border),
+        labelStyle: ts(12, FontWeight.w500),
+        secondaryLabelStyle: ts(12, FontWeight.w600, c.primary),
+        checkmarkColor: c.primary,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusSmall),
         ),
       ),
       tooltipTheme: TooltipThemeData(
-        textStyle: const TextStyle(fontSize: 11.5, color: Colors.white),
+        textStyle: ts(11.5, FontWeight.w400, c.background),
         decoration: BoxDecoration(
-          color: textPrimary.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(6),
+          color: c.text.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(8),
         ),
+        waitDuration: const Duration(milliseconds: 350),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: c.card,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: const Color(0x1F0F172A),
+        textStyle: ts(13, FontWeight.w400),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusSmall),
+          side: BorderSide(color: c.border),
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStateProperty.all(
+            brightness == Brightness.dark
+                ? const Color(0xFF334665)
+                : const Color(0xFFCBD5E1)),
+        radius: const Radius.circular(8),
+        thickness: WidgetStateProperty.all(8),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +10,6 @@ import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/repositories/quotation_repository.dart';
-import '../../data/repositories/settings_repository.dart';
 import '../../shared/widgets/common.dart';
 
 final _searchProvider = StateProvider<String>((ref) => '');
@@ -28,114 +29,180 @@ class QuotationsScreen extends ConsumerWidget {
     final quotations = ref.watch(quotationsStreamProvider);
     final currency = ref.watch(currencyProvider);
 
+    final th = tableHeaderStyle(context);
+    final count = quotations.value?.length ?? 0;
+
     return PageScaffold(
       title: 'Quotations',
       subtitle: 'Create, manage and export quotations',
-      actions: [
-        SearchField(
-          hint: 'Search quotations…',
-          onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
-          width: 260,
+      body: TableCard(
+        toolbar: [
+          SearchField(
+            hint: 'Search quotations…',
+            onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
+            width: 260,
+          ),
+          const Spacer(),
+          FilledButton.icon(
+            onPressed: () => context.go('/quotations/new'),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('New Quotation'),
+          ),
+        ],
+        header: Row(
+          children: [
+            SizedBox(width: 34, child: Text('#', style: th)),
+            Expanded(child: Text('Quote No.', style: th)),
+            Expanded(child: Text('Client', style: th)),
+            Expanded(child: Text('Date', style: th)),
+            Expanded(child: Text('Items', style: th)),
+            Expanded(child: Text('Total', style: th)),
+            Expanded(child: Text('Action', style: th)),
+          ],
         ),
-        const SizedBox(width: 8),
-        FilledButton.icon(
-          onPressed: () => context.go('/quotations/new'),
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('New Quotation'),
-        ),
-      ],
-      body: quotations.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) =>
-            Center(child: Text('Failed to load quotations: $e')),
-        data: (list) {
-          if (list.isEmpty) {
-            return EmptyState(
-              icon: Icons.description_outlined,
-              title: 'No quotations found',
-              message: 'Create your first quotation to get started.',
-              action: FilledButton.icon(
-                onPressed: () => context.go('/quotations/new'),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('New Quotation'),
-              ),
-            );
-          }
-          return Card(
-            child: ListView.separated(
+        footerText: 'Showing $count of $count entries',
+        body: quotations.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) =>
+              Center(child: Text('Failed to load quotations: $e')),
+          data: (list) {
+            if (list.isEmpty) {
+              return EmptyState(
+                icon: Icons.description_outlined,
+                title: 'No quotations found',
+                message: 'Create your first quotation to get started.',
+                action: FilledButton.icon(
+                  onPressed: () => context.go('/quotations/new'),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('New Quotation'),
+                ),
+              );
+            }
+            return ListView.separated(
               itemCount: list.length,
               separatorBuilder: (a, b) => const Divider(height: 1),
-              itemBuilder: (context, i) =>
-                  _QuotationTile(summary: list[i], currency: currency),
-            ),
-          );
-        },
+              itemBuilder: (context, i) => _QuotationRow(
+                  index: i, summary: list[i], currency: currency),
+            );
+          },
+        ),
       ),
     );
   }
 }
 
-class _QuotationTile extends ConsumerWidget {
-  const _QuotationTile({required this.summary, required this.currency});
+class _QuotationRow extends ConsumerWidget {
+  const _QuotationRow({
+    required this.index,
+    required this.summary,
+    required this.currency,
+  });
 
+  final int index;
   final QuotationSummary summary;
   final String currency;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
     final q = summary.quotation;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    return InkWell(
       onTap: () => context.go('/quotations/${q.id}'),
-      leading: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: AppTheme.accent.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
+      hoverColor: colors.surface.withValues(alpha: 0.5),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        child: Row(
+          children: [
+            SizedBox(
+                width: 34,
+                child: Text('${index + 1}',
+                    style: const TextStyle(fontSize: 12.5))),
+            Expanded(
+              child: Row(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(Icons.description_outlined,
+                        color: colors.primary, size: 15),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(q.quotationNumber,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 13)),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Text(summary.customerName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5)),
+            ),
+            Expanded(
+              child: Text(Formatters.date.format(q.quotationDate),
+                  style: TextStyle(
+                      fontSize: 12, color: colors.textSecondary)),
+            ),
+            Expanded(
+              child: Text('${summary.itemCount}',
+                  style: const TextStyle(fontSize: 12.5)),
+            ),
+            Expanded(
+              child: Text(
+                Formatters.money(summary.total, symbol: currency),
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    color: colors.primary),
+              ),
+            ),
+            Expanded(
+              child: Row(
+                children: [
+                  IconButton(
+                    iconSize: 17,
+                    tooltip: 'Open',
+                    icon: Icon(Icons.edit_outlined, color: colors.primary),
+                    onPressed: () =>
+                        _handleAction(context, ref, 'open'),
+                  ),
+                  IconButton(
+                    iconSize: 17,
+                    tooltip: 'Save PDF',
+                    icon: Icon(Icons.picture_as_pdf_outlined,
+                        color: colors.danger),
+                    onPressed: () =>
+                        _handleAction(context, ref, 'pdf'),
+                  ),
+                  IconButton(
+                    iconSize: 17,
+                    tooltip: 'Export Excel',
+                    icon: Icon(Icons.table_view_outlined,
+                        color: colors.success),
+                    onPressed: () =>
+                        _handleAction(context, ref, 'excel'),
+                  ),
+                  IconButton(
+                    iconSize: 17,
+                    tooltip: 'Delete',
+                    icon: Icon(Icons.delete_outline, color: colors.danger),
+                    onPressed: () =>
+                        _handleAction(context, ref, 'delete'),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        child: const Icon(Icons.description_outlined,
-            color: AppTheme.accent, size: 18),
-      ),
-      title: Row(
-        children: [
-          Text(q.quotationNumber,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-        ],
-      ),
-      subtitle: Text(
-        '${summary.customerName}'
-        ' · ${Formatters.date.format(q.quotationDate)}'
-        ' · ${summary.itemCount} item(s)',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            Formatters.money(summary.total, symbol: currency),
-            style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                color: AppTheme.accent),
-          ),
-          const SizedBox(width: 6),
-          PopupMenuButton<String>(
-            tooltip: 'Actions',
-            onSelected: (action) => _handleAction(context, ref, action),
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'open', child: Text('Open')),
-              const PopupMenuItem(
-                  value: 'duplicate', child: Text('Duplicate')),
-              const PopupMenuItem(
-                  value: 'excel', child: Text('Export Excel')),
-              const PopupMenuDivider(),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -147,6 +214,30 @@ class _QuotationTile extends ConsumerWidget {
 
     if (action == 'open') {
       context.go('/quotations/${q.id}');
+      return;
+    }
+    if (action == 'pdf') {
+      final details = await repo.getDetails(q.id);
+      if (details == null || !context.mounted) return;
+      final customerLabel = details.quotation.customerName.replaceAll(
+          RegExp(r'^(Mr|Mrs|Ms|Dr)\.?\s+', caseSensitive: false), '');
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save quotation PDF',
+        fileName: '${q.quotationNumber} - $customerLabel.pdf',
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+      );
+      if (path == null || !context.mounted) return;
+      final company =
+          await ref.read(settingsRepositoryProvider).getCompanyInfo();
+      final bytes = await ref.read(pdfServiceProvider).buildQuotationPdf(
+          details: details,
+          company: company,
+          currency: ref.read(currencyProvider));
+      final out = path.toLowerCase().endsWith('.pdf') ? path : '$path.pdf';
+      await File(out).writeAsBytes(bytes);
+      if (!context.mounted) return;
+      showSuccess(context, 'PDF saved to $out');
       return;
     }
     if (action == 'excel') {
@@ -170,23 +261,6 @@ class _QuotationTile extends ConsumerWidget {
       if (!context.mounted) return;
       result.when(
         success: (out) => showSuccess(context, 'Excel saved to $out'),
-        failure: (msg, [_]) => showError(context, msg),
-      );
-      return;
-    }
-    if (action == 'duplicate') {
-      final prefix = await ref
-          .read(settingsRepositoryProvider)
-          .get(SettingKeys.quotationPrefix,
-              fallback: AppDefaults.quotationPrefix);
-      final newNumber = await repo.nextQuotationNumber(prefix);
-      final result = await repo.duplicate(q.id, newNumber);
-      if (!context.mounted) return;
-      result.when(
-        success: (id) {
-          showSuccess(context, 'Duplicated as $newNumber');
-          context.go('/quotations/$id');
-        },
         failure: (msg, [_]) => showError(context, msg),
       );
       return;
