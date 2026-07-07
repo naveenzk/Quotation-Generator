@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 
@@ -375,8 +377,12 @@ class ExcelExportService {
 
         // Page setup like the reference: portrait, centered horizontally,
         // and scaled to one page wide so the Total column never spills onto
-        // its own page when saving/printing to PDF.
+        // its own page when saving/printing to PDF. Height is deliberately
+        // left unconstrained (see _forceFitWidthOnly below) so a quotation
+        // with many items paginates onto additional A4 pages instead of
+        // being squeezed to fit on a single page, matching pdf_service.dart.
         sheet.pageSetup
+          ..paperSize = xlsio.ExcelPaperSize.paperA4
           ..orientation = xlsio.ExcelPageOrientation.portrait
           ..isCenterHorizontally = true
           ..isFitToPage = true
@@ -387,14 +393,69 @@ class ExcelExportService {
           ..topMargin = 0.5
           ..bottomMargin = 0.5;
 
-        final bytes = workbook.saveAsStream();
+        final rawBytes = workbook.saveAsStream();
         workbook.dispose();
+        final bytes = _forceFitWidthOnly(rawBytes);
         final out = targetPath.toLowerCase().endsWith('.xlsx')
             ? targetPath
             : '$targetPath.xlsx';
         await File(out).writeAsBytes(bytes);
         return out;
       });
+
+  /// Syncfusion XlsIO has no public way to express Excel's "Fit to: 1 page(s)
+  /// wide by (blank) tall" — its `fitToPagesTall` setter rejects 0 and forces
+  /// 1, and the writer only emits `fitToWidth`/`fitToHeight` when the value is
+  /// greater than 1. The net effect is that the workbook it saves has no
+  /// `<pageSetup>` element at all, so Excel/PDF converters fall back to the
+  /// OOXML default of fitting to exactly one page both wide AND tall,
+  /// shrinking a multi-item quotation down to an unreadable sliver on a
+  /// single page instead of paginating like pdf_service.dart does.
+  ///
+  /// This patches the generated sheet XML directly so it carries an explicit
+  /// `fitToWidth="1" fitToHeight="0"` — the literal convention Excel itself
+  /// writes when a user leaves "tall" blank in the Page Setup dialog, telling
+  /// Excel and PDF converters to scale only for width and let the content
+  /// flow onto as many pages tall as it needs.
+  Uint8List _forceFitWidthOnly(List<int> xlsxBytes) {
+    final archive = ZipDecoder().decodeBytes(xlsxBytes);
+    final sheetFile = archive.files.firstWhere(
+      (f) => f.name == 'xl/worksheets/sheet1.xml',
+    );
+    var xml = utf8.decode(sheetFile.content as List<int>);
+
+    const pageSetupTag =
+        '<pageSetup paperSize="9" orientation="portrait" '
+        'fitToWidth="1" fitToHeight="0"/>';
+    if (xml.contains('<pageSetup')) {
+      xml = xml.replaceFirst(
+        RegExp(r'<pageSetup[^>]*/>'),
+        pageSetupTag,
+      );
+    } else {
+      // Insert right before <headerFooter, which is where the schema
+      // requires <pageSetup> to sit (after <pageMargins>, before
+      // <headerFooter>).
+      xml = xml.replaceFirst('<headerFooter', '$pageSetupTag<headerFooter');
+    }
+
+    final newContent = utf8.encode(xml);
+    final newArchive = Archive();
+    for (final f in archive.files) {
+      if (f.name == 'xl/worksheets/sheet1.xml') {
+        newArchive.addFile(
+          ArchiveFile(f.name, newContent.length, newContent),
+        );
+      } else if (f.isFile) {
+        newArchive.addFile(
+          ArchiveFile(f.name, f.size, f.content as List<int>),
+        );
+      }
+    }
+    final encoded = ZipEncoder().encode(newArchive);
+    if (encoded == null) return Uint8List.fromList(xlsxBytes);
+    return Uint8List.fromList(encoded);
+  }
 
   Future<Uint8List?> _loadImage(String path) async {
     if (path.isEmpty) return null;

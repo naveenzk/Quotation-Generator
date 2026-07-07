@@ -762,7 +762,7 @@ class _QuotationBuilderScreenState
                   child: TextField(
                     controller: _numberCtrl,
                     decoration:
-                        const InputDecoration(labelText: 'Quote No. *'),
+                        const InputDecoration(labelText: 'Quotation No. *'),
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
@@ -887,11 +887,11 @@ class _QuotationBuilderScreenState
                 children: [
                   SizedBox(width: 26, child: Text('#', style: th)),
                   const SizedBox(width: 40),
-                  Expanded(child: Text('Furniture', style: th)),
+                  Expanded(child: Text('Item', style: th)),
                   Expanded(child: Text('Qty', style: th)),
                   Expanded(child: Text('Unit Price', style: th)),
-                  Expanded(child: Text('Opt.', style: th)),
-                  Expanded(child: Text('Line Total', style: th)),
+                  Expanded(child: Text('Option', style: th)),
+                  Expanded(child: Text('Total', style: th)),
                   Expanded(child: Text('Actions', style: th)),
                 ],
               ),

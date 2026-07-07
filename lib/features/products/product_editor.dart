@@ -186,7 +186,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
         const Divider(height: 16),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
             child: Form(
               key: _formKey,
               child: Column(
