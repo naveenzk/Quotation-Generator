@@ -13,8 +13,8 @@ class QuotationDetails {
   final Quotation quotation;
   final List<QuotationItem> items;
 
-  double get subtotal =>
-      items.fold(0, (sum, i) => sum + i.quantity * i.unitPrice);
+  double get subtotal => items.fold(
+      0, (sum, i) => sum + (i.isOptional ? 0 : i.quantity * i.unitPrice));
 
   double get taxAmount => subtotal * (quotation.taxPercent / 100);
 
@@ -106,8 +106,8 @@ class QuotationRepository {
       }
       return rows.map((q) {
         final qItems = byQuotation[q.id] ?? const <QuotationItem>[];
-        final subtotal = qItems.fold<double>(
-            0, (sum, i) => sum + i.quantity * i.unitPrice);
+        final subtotal = qItems.fold<double>(0,
+            (sum, i) => sum + (i.isOptional ? 0 : i.quantity * i.unitPrice));
         final total =
             subtotal * (1 + q.taxPercent / 100) + q.deliveryCharges;
         return QuotationSummary(

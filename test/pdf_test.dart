@@ -121,13 +121,12 @@ void main() {
       items: withImages,
     );
 
-    // Reference math: 4 x 24,000 = 96,000, plus the two optional items
-    // (22,400 + 56,000) since optional items count toward the total;
-    // subtotal = 174,400; GST 25% = 43,600; delivery = 12,000;
-    // grand total = 230,000.
-    expect(details.subtotal, 174400);
-    expect(details.taxAmount, 43600);
-    expect(details.grandTotal, 230000);
+    // Reference math: 4 x 24,000 = 96,000; the two optional items
+    // (22,400 + 56,000) are excluded from the total; subtotal = 96,000;
+    // GST 25% = 24,000; delivery = 12,000; grand total = 132,000.
+    expect(details.subtotal, 96000);
+    expect(details.taxAmount, 24000);
+    expect(details.grandTotal, 132000);
     expect(quotation.serialNo, '0965-UJ');
 
     final logoFile = File('assets/seed/images/company_logo.png');

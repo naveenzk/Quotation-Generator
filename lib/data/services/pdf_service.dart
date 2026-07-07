@@ -69,6 +69,10 @@ class PdfService {
         header: (context) => _pageHeader(details, company, logo),
         build: (context) => [
           ..._itemBlocks(details, itemImages),
+          // With more than one item, keep the totals/disclaimer/signatures/
+          // footer block together on its own fresh page rather than letting
+          // it trail awkwardly after wherever the last item lands.
+          if (details.items.length > 1) pw.NewPage(),
           pw.SizedBox(height: 8),
           _totals(details),
           pw.SizedBox(height: 44),

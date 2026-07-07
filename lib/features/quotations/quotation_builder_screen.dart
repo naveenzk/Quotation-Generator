@@ -196,7 +196,7 @@ class _QuotationBuilderScreenState
       v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
   double get _subtotal =>
-      _items.fold(0, (sum, i) => sum + i.lineTotal);
+      _items.fold(0, (sum, i) => sum + (i.isOptional ? 0 : i.lineTotal));
   double get _taxPercent => double.tryParse(_taxCtrl.text) ?? 0;
   double get _delivery => double.tryParse(_deliveryCtrl.text) ?? 0;
   double get _taxAmount => _subtotal * _taxPercent / 100;
