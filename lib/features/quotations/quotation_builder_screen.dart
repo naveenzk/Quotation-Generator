@@ -31,6 +31,10 @@ class BuilderItem {
     this.unitPrice = 0,
     this.taxRate = 0,
     this.isOptional = false,
+    this.imageOffsetX,
+    this.imageOffsetY,
+    this.imageScaleX,
+    this.imageScaleY,
   });
 
   int? productId;
@@ -44,27 +48,36 @@ class BuilderItem {
   double taxRate;
   bool isOptional;
 
+  /// PDF photo-box framing, snapshotted from the product image when this
+  /// item was added — see the QuotationItems table comment for why.
+  double? imageOffsetX;
+  double? imageOffsetY;
+  double? imageScaleX;
+  double? imageScaleY;
+
   double get lineTotal => quantity * unitPrice;
 
   factory BuilderItem.fromProduct(ProductDetails details) {
     final p = details.product;
-    final descriptionParts = [
-      p.description,
-      if (p.warranty.isNotEmpty && !p.description.contains(p.warranty))
-        p.warranty,
-      if (p.dimensions.isNotEmpty && !p.description.contains(p.dimensions))
-        'Size: ${p.dimensions}',
-    ].where((s) => s.trim().isNotEmpty);
+    final primaryImage = details.primaryImageRow;
     return BuilderItem(
       productId: p.id,
       itemCode: p.productCode,
       itemName: p.name,
       category: details.categoryName,
-      description: descriptionParts.join('\n'),
-      imagePath: details.primaryImage ?? '',
+      description: Formatters.combineDescription(
+        description: p.description,
+        warranty: p.warranty,
+        dimensions: p.dimensions,
+      ),
+      imagePath: primaryImage?.path ?? '',
       quantity: 1,
       unitPrice: p.sellingPrice,
       taxRate: p.taxRate,
+      imageOffsetX: primaryImage?.offsetX,
+      imageOffsetY: primaryImage?.offsetY,
+      imageScaleX: primaryImage?.scaleX,
+      imageScaleY: primaryImage?.scaleY,
     );
   }
 
@@ -79,6 +92,10 @@ class BuilderItem {
         unitPrice: row.unitPrice,
         taxRate: row.taxRate,
         isOptional: row.isOptional,
+        imageOffsetX: row.imageOffsetX,
+        imageOffsetY: row.imageOffsetY,
+        imageScaleX: row.imageScaleX,
+        imageScaleY: row.imageScaleY,
       );
 }
 
@@ -254,6 +271,10 @@ class _QuotationBuilderScreenState
           taxRate: _items[i].taxRate,
           sortOrder: i,
           isOptional: _items[i].isOptional,
+          imageOffsetX: _items[i].imageOffsetX,
+          imageOffsetY: _items[i].imageOffsetY,
+          imageScaleX: _items[i].imageScaleX,
+          imageScaleY: _items[i].imageScaleY,
         ),
     ];
     return QuotationDetails(quotation: quotation, items: items);
@@ -305,6 +326,10 @@ class _QuotationBuilderScreenState
           unitPrice: Value(item.unitPrice),
           taxRate: Value(item.taxRate),
           isOptional: Value(item.isOptional),
+          imageOffsetX: Value(item.imageOffsetX),
+          imageOffsetY: Value(item.imageOffsetY),
+          imageScaleX: Value(item.imageScaleX),
+          imageScaleY: Value(item.imageScaleY),
         ),
     ];
 

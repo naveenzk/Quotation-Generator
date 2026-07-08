@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:vector_math/vector_math_64.dart' show Matrix4;
 
 import '../database/app_database.dart';
 import '../repositories/quotation_repository.dart';
@@ -34,6 +35,10 @@ class PdfService {
   static const double _wQty = 25.5;
   static const double _wPrice = 81.5;
   static const double _wTotal = 61.3;
+
+  // A page fits 4 items, so an exact multiple of this always fills the
+  // last item page completely.
+  static const int _itemsPerPage = 4;
 
   final _dateFormat = DateFormat('EEEE, MMMM d, yyyy');
   final _amount = NumberFormat('#,##0', 'en_US');
@@ -71,8 +76,13 @@ class PdfService {
           ..._itemBlocks(details, itemImages),
           // With more than one item, keep the totals/disclaimer/signatures/
           // footer block together on its own fresh page rather than letting
-          // it trail awkwardly after wherever the last item lands.
-          if (details.items.length > 1) pw.NewPage(),
+          // it trail awkwardly after wherever the last item lands — unless
+          // the last item page only has a single leftover item on it (e.g.
+          // 5 or 9 items with 4 per page), in which case there's plenty of
+          // room and the footer joins that item instead.
+          if (details.items.length > 1 &&
+              details.items.length % _itemsPerPage != 1)
+            pw.NewPage(),
           pw.SizedBox(height: 8),
           _totals(details),
           pw.SizedBox(height: 44),
@@ -401,9 +411,29 @@ class PdfService {
                     ? pw.Container(
                         alignment: pw.Alignment.topCenter,
                         padding: const pw.EdgeInsets.only(top: 6),
-                        child: pw.Image(image,
-                            width: 98, height: 124,
-                            fit: pw.BoxFit.contain),
+                        child: pw.SizedBox(
+                          width: 98,
+                          height: 124,
+                          child: pw.ClipRect(
+                            child: pw.Transform(
+                              transform: Matrix4.identity()
+                                ..translateByDouble(
+                                  item.imageOffsetX ?? 0,
+                                  item.imageOffsetY ?? 0,
+                                  0,
+                                  1,
+                                )
+                                ..scaleByDouble(
+                                  item.imageScaleX ?? 1,
+                                  item.imageScaleY ?? 1,
+                                  1,
+                                  1,
+                                ),
+                              alignment: pw.Alignment.center,
+                              child: pw.Image(image, fit: pw.BoxFit.contain),
+                            ),
+                          ),
+                        ),
                       )
                     : pw.SizedBox(height: 4),
               ),

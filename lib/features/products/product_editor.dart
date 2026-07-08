@@ -10,6 +10,7 @@ import '../../core/utils/validators.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../shared/widgets/common.dart';
+import 'image_transform_editor.dart';
 
 /// Opens the full add/edit product dialog with image gallery management.
 Future<void> showProductEditor(BuildContext context, WidgetRef ref,
@@ -62,6 +63,10 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
 
   /// Newly picked (not yet imported) image paths.
   final List<String> _newImagePaths = [];
+
+  /// Pending photo-box framing edits for existing images, keyed by image
+  /// id — applied on save, same deferred pattern as [_removedImageIds].
+  final Map<int, ImageTransform> _imageTransforms = {};
 
   Product? get _product => widget.existing?.product;
 
@@ -138,6 +143,18 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
             removedImageIds: _removedImageIds,
           );
 
+    if (result.isSuccess && _imageTransforms.isNotEmpty) {
+      for (final entry in _imageTransforms.entries) {
+        await repo.setImageTransform(
+          entry.key,
+          offsetX: entry.value.offsetX,
+          offsetY: entry.value.offsetY,
+          scaleX: entry.value.scaleX,
+          scaleY: entry.value.scaleY,
+        );
+      }
+    }
+
     if (!mounted) return;
     setState(() => _saving = false);
     result.when(
@@ -148,6 +165,33 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
       },
       failure: (msg, [_]) => showError(context, msg),
     );
+  }
+
+  Future<void> _editTransform(ProductImage img) async {
+    final current = _imageTransforms[img.id] ??
+        ImageTransform(
+          offsetX: img.offsetX,
+          offsetY: img.offsetY,
+          scaleX: img.scaleX,
+          scaleY: img.scaleY,
+        );
+    final categories = ref.read(_editorCategoriesProvider).value ?? const [];
+    final matches = categories.where((c) => c.id == _categoryId);
+    final categoryName = matches.isEmpty ? '' : matches.first.name;
+    final result = await showImageTransformEditor(
+      context,
+      imagePath: img.path,
+      initial: current,
+      itemCode: _code.text.trim(),
+      categoryName: categoryName,
+      description: _description.text.trim(),
+      warranty: _warranty.text.trim(),
+      dimensions: _dimensions.text.trim(),
+      unitPrice: double.tryParse(_sellingPrice.text.trim()) ?? 0,
+    );
+    if (result != null && mounted) {
+      setState(() => _imageTransforms[img.id] = result);
+    }
   }
 
   @override
@@ -326,7 +370,9 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
             onRemove: () => setState(() {
               _existingImages.remove(img);
               _removedImageIds.add(img.id);
+              _imageTransforms.remove(img.id);
             }),
+            onEdit: () => _editTransform(img),
           ),
         for (final path in _newImagePaths)
           _imageThumb(
@@ -369,11 +415,21 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
     );
   }
 
-  Widget _imageThumb(
-      {required Widget child, required VoidCallback onRemove}) {
+  Widget _imageThumb({
+    required Widget child,
+    required VoidCallback onRemove,
+    VoidCallback? onEdit,
+  }) {
     return Stack(
       children: [
-        child,
+        if (onEdit != null)
+          InkWell(
+            onTap: onEdit,
+            borderRadius: BorderRadius.circular(8),
+            child: child,
+          )
+        else
+          child,
         Positioned(
           top: 2,
           right: 2,
@@ -390,6 +446,22 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
             ),
           ),
         ),
+        if (onEdit != null)
+          Positioned(
+            bottom: 2,
+            left: 2,
+            child: InkWell(
+              onTap: onEdit,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(2),
+                child: const Icon(Icons.crop, size: 14, color: Colors.white),
+              ),
+            ),
+          ),
       ],
     );
   }

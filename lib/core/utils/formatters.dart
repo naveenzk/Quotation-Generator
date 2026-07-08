@@ -19,4 +19,22 @@ abstract final class Formatters {
   /// nearest whole number by design.
   static String money(num value, {String symbol = 'Rs'}) =>
       '$symbol ${_amount.format(value)}';
+
+  /// Combines a product's description/warranty/dimensions into the single
+  /// newline-separated block shown on the quotation — shared by the
+  /// quotation builder and the image-framing preview so both agree with
+  /// what actually ends up on the PDF.
+  static String combineDescription({
+    required String description,
+    required String warranty,
+    required String dimensions,
+  }) {
+    final parts = [
+      description,
+      if (warranty.isNotEmpty && !description.contains(warranty)) warranty,
+      if (dimensions.isNotEmpty && !description.contains(dimensions))
+        'Size: $dimensions',
+    ].where((s) => s.trim().isNotEmpty);
+    return parts.join('\n');
+  }
 }

@@ -21,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,6 +62,16 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             await m.alterTable(TableMigration(products));
             await m.alterTable(TableMigration(quotationItems));
+          }
+          if (from < 7) {
+            await m.addColumn(productImages, productImages.offsetX);
+            await m.addColumn(productImages, productImages.offsetY);
+            await m.addColumn(productImages, productImages.scaleX);
+            await m.addColumn(productImages, productImages.scaleY);
+            await m.addColumn(quotationItems, quotationItems.imageOffsetX);
+            await m.addColumn(quotationItems, quotationItems.imageOffsetY);
+            await m.addColumn(quotationItems, quotationItems.imageScaleX);
+            await m.addColumn(quotationItems, quotationItems.imageScaleY);
           }
           // alterTable(TableMigration(...)) above drops and recreates
           // tables, which drops SQLite indexes along with them. Recreate

@@ -1380,8 +1380,57 @@ class $ProductImagesTable extends ProductImages
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _offsetXMeta = const VerificationMeta(
+    'offsetX',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, productId, path, sortOrder];
+  late final GeneratedColumn<double> offsetX = GeneratedColumn<double>(
+    'offset_x',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _offsetYMeta = const VerificationMeta(
+    'offsetY',
+  );
+  @override
+  late final GeneratedColumn<double> offsetY = GeneratedColumn<double>(
+    'offset_y',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scaleXMeta = const VerificationMeta('scaleX');
+  @override
+  late final GeneratedColumn<double> scaleX = GeneratedColumn<double>(
+    'scale_x',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scaleYMeta = const VerificationMeta('scaleY');
+  @override
+  late final GeneratedColumn<double> scaleY = GeneratedColumn<double>(
+    'scale_y',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productId,
+    path,
+    sortOrder,
+    offsetX,
+    offsetY,
+    scaleX,
+    scaleY,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1419,6 +1468,30 @@ class $ProductImagesTable extends ProductImages
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('offset_x')) {
+      context.handle(
+        _offsetXMeta,
+        offsetX.isAcceptableOrUnknown(data['offset_x']!, _offsetXMeta),
+      );
+    }
+    if (data.containsKey('offset_y')) {
+      context.handle(
+        _offsetYMeta,
+        offsetY.isAcceptableOrUnknown(data['offset_y']!, _offsetYMeta),
+      );
+    }
+    if (data.containsKey('scale_x')) {
+      context.handle(
+        _scaleXMeta,
+        scaleX.isAcceptableOrUnknown(data['scale_x']!, _scaleXMeta),
+      );
+    }
+    if (data.containsKey('scale_y')) {
+      context.handle(
+        _scaleYMeta,
+        scaleY.isAcceptableOrUnknown(data['scale_y']!, _scaleYMeta),
+      );
+    }
     return context;
   }
 
@@ -1444,6 +1517,22 @@ class $ProductImagesTable extends ProductImages
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      offsetX: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}offset_x'],
+      ),
+      offsetY: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}offset_y'],
+      ),
+      scaleX: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}scale_x'],
+      ),
+      scaleY: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}scale_y'],
+      ),
     );
   }
 
@@ -1458,11 +1547,22 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
   final int productId;
   final String path;
   final int sortOrder;
+
+  /// PDF photo-box framing (pan/zoom/stretch). Null = default framing
+  /// (contain-fit, centered) — the app's original look.
+  final double? offsetX;
+  final double? offsetY;
+  final double? scaleX;
+  final double? scaleY;
   const ProductImage({
     required this.id,
     required this.productId,
     required this.path,
     required this.sortOrder,
+    this.offsetX,
+    this.offsetY,
+    this.scaleX,
+    this.scaleY,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1471,6 +1571,18 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
     map['product_id'] = Variable<int>(productId);
     map['path'] = Variable<String>(path);
     map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || offsetX != null) {
+      map['offset_x'] = Variable<double>(offsetX);
+    }
+    if (!nullToAbsent || offsetY != null) {
+      map['offset_y'] = Variable<double>(offsetY);
+    }
+    if (!nullToAbsent || scaleX != null) {
+      map['scale_x'] = Variable<double>(scaleX);
+    }
+    if (!nullToAbsent || scaleY != null) {
+      map['scale_y'] = Variable<double>(scaleY);
+    }
     return map;
   }
 
@@ -1480,6 +1592,18 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
       productId: Value(productId),
       path: Value(path),
       sortOrder: Value(sortOrder),
+      offsetX: offsetX == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offsetX),
+      offsetY: offsetY == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offsetY),
+      scaleX: scaleX == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scaleX),
+      scaleY: scaleY == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scaleY),
     );
   }
 
@@ -1493,6 +1617,10 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
       productId: serializer.fromJson<int>(json['productId']),
       path: serializer.fromJson<String>(json['path']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      offsetX: serializer.fromJson<double?>(json['offsetX']),
+      offsetY: serializer.fromJson<double?>(json['offsetY']),
+      scaleX: serializer.fromJson<double?>(json['scaleX']),
+      scaleY: serializer.fromJson<double?>(json['scaleY']),
     );
   }
   @override
@@ -1503,6 +1631,10 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
       'productId': serializer.toJson<int>(productId),
       'path': serializer.toJson<String>(path),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'offsetX': serializer.toJson<double?>(offsetX),
+      'offsetY': serializer.toJson<double?>(offsetY),
+      'scaleX': serializer.toJson<double?>(scaleX),
+      'scaleY': serializer.toJson<double?>(scaleY),
     };
   }
 
@@ -1511,11 +1643,19 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
     int? productId,
     String? path,
     int? sortOrder,
+    Value<double?> offsetX = const Value.absent(),
+    Value<double?> offsetY = const Value.absent(),
+    Value<double?> scaleX = const Value.absent(),
+    Value<double?> scaleY = const Value.absent(),
   }) => ProductImage(
     id: id ?? this.id,
     productId: productId ?? this.productId,
     path: path ?? this.path,
     sortOrder: sortOrder ?? this.sortOrder,
+    offsetX: offsetX.present ? offsetX.value : this.offsetX,
+    offsetY: offsetY.present ? offsetY.value : this.offsetY,
+    scaleX: scaleX.present ? scaleX.value : this.scaleX,
+    scaleY: scaleY.present ? scaleY.value : this.scaleY,
   );
   ProductImage copyWithCompanion(ProductImagesCompanion data) {
     return ProductImage(
@@ -1523,6 +1663,10 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
       productId: data.productId.present ? data.productId.value : this.productId,
       path: data.path.present ? data.path.value : this.path,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      offsetX: data.offsetX.present ? data.offsetX.value : this.offsetX,
+      offsetY: data.offsetY.present ? data.offsetY.value : this.offsetY,
+      scaleX: data.scaleX.present ? data.scaleX.value : this.scaleX,
+      scaleY: data.scaleY.present ? data.scaleY.value : this.scaleY,
     );
   }
 
@@ -1532,13 +1676,26 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
           ..write('id: $id, ')
           ..write('productId: $productId, ')
           ..write('path: $path, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('offsetX: $offsetX, ')
+          ..write('offsetY: $offsetY, ')
+          ..write('scaleX: $scaleX, ')
+          ..write('scaleY: $scaleY')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, productId, path, sortOrder);
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    path,
+    sortOrder,
+    offsetX,
+    offsetY,
+    scaleX,
+    scaleY,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1546,7 +1703,11 @@ class ProductImage extends DataClass implements Insertable<ProductImage> {
           other.id == this.id &&
           other.productId == this.productId &&
           other.path == this.path &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.offsetX == this.offsetX &&
+          other.offsetY == this.offsetY &&
+          other.scaleX == this.scaleX &&
+          other.scaleY == this.scaleY);
 }
 
 class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
@@ -1554,17 +1715,29 @@ class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
   final Value<int> productId;
   final Value<String> path;
   final Value<int> sortOrder;
+  final Value<double?> offsetX;
+  final Value<double?> offsetY;
+  final Value<double?> scaleX;
+  final Value<double?> scaleY;
   const ProductImagesCompanion({
     this.id = const Value.absent(),
     this.productId = const Value.absent(),
     this.path = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.offsetX = const Value.absent(),
+    this.offsetY = const Value.absent(),
+    this.scaleX = const Value.absent(),
+    this.scaleY = const Value.absent(),
   });
   ProductImagesCompanion.insert({
     this.id = const Value.absent(),
     required int productId,
     required String path,
     this.sortOrder = const Value.absent(),
+    this.offsetX = const Value.absent(),
+    this.offsetY = const Value.absent(),
+    this.scaleX = const Value.absent(),
+    this.scaleY = const Value.absent(),
   }) : productId = Value(productId),
        path = Value(path);
   static Insertable<ProductImage> custom({
@@ -1572,12 +1745,20 @@ class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
     Expression<int>? productId,
     Expression<String>? path,
     Expression<int>? sortOrder,
+    Expression<double>? offsetX,
+    Expression<double>? offsetY,
+    Expression<double>? scaleX,
+    Expression<double>? scaleY,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (productId != null) 'product_id': productId,
       if (path != null) 'path': path,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (offsetX != null) 'offset_x': offsetX,
+      if (offsetY != null) 'offset_y': offsetY,
+      if (scaleX != null) 'scale_x': scaleX,
+      if (scaleY != null) 'scale_y': scaleY,
     });
   }
 
@@ -1586,12 +1767,20 @@ class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
     Value<int>? productId,
     Value<String>? path,
     Value<int>? sortOrder,
+    Value<double?>? offsetX,
+    Value<double?>? offsetY,
+    Value<double?>? scaleX,
+    Value<double?>? scaleY,
   }) {
     return ProductImagesCompanion(
       id: id ?? this.id,
       productId: productId ?? this.productId,
       path: path ?? this.path,
       sortOrder: sortOrder ?? this.sortOrder,
+      offsetX: offsetX ?? this.offsetX,
+      offsetY: offsetY ?? this.offsetY,
+      scaleX: scaleX ?? this.scaleX,
+      scaleY: scaleY ?? this.scaleY,
     );
   }
 
@@ -1610,6 +1799,18 @@ class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (offsetX.present) {
+      map['offset_x'] = Variable<double>(offsetX.value);
+    }
+    if (offsetY.present) {
+      map['offset_y'] = Variable<double>(offsetY.value);
+    }
+    if (scaleX.present) {
+      map['scale_x'] = Variable<double>(scaleX.value);
+    }
+    if (scaleY.present) {
+      map['scale_y'] = Variable<double>(scaleY.value);
+    }
     return map;
   }
 
@@ -1619,7 +1820,11 @@ class ProductImagesCompanion extends UpdateCompanion<ProductImage> {
           ..write('id: $id, ')
           ..write('productId: $productId, ')
           ..write('path: $path, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('offsetX: $offsetX, ')
+          ..write('offsetY: $offsetY, ')
+          ..write('scaleX: $scaleX, ')
+          ..write('scaleY: $scaleY')
           ..write(')'))
         .toString();
   }
@@ -2544,6 +2749,50 @@ class $QuotationItemsTable extends QuotationItems
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _imageOffsetXMeta = const VerificationMeta(
+    'imageOffsetX',
+  );
+  @override
+  late final GeneratedColumn<double> imageOffsetX = GeneratedColumn<double>(
+    'image_offset_x',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageOffsetYMeta = const VerificationMeta(
+    'imageOffsetY',
+  );
+  @override
+  late final GeneratedColumn<double> imageOffsetY = GeneratedColumn<double>(
+    'image_offset_y',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageScaleXMeta = const VerificationMeta(
+    'imageScaleX',
+  );
+  @override
+  late final GeneratedColumn<double> imageScaleX = GeneratedColumn<double>(
+    'image_scale_x',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageScaleYMeta = const VerificationMeta(
+    'imageScaleY',
+  );
+  @override
+  late final GeneratedColumn<double> imageScaleY = GeneratedColumn<double>(
+    'image_scale_y',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2559,6 +2808,10 @@ class $QuotationItemsTable extends QuotationItems
     taxRate,
     sortOrder,
     isOptional,
+    imageOffsetX,
+    imageOffsetY,
+    imageScaleX,
+    imageScaleY,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2657,6 +2910,42 @@ class $QuotationItemsTable extends QuotationItems
         isOptional.isAcceptableOrUnknown(data['is_optional']!, _isOptionalMeta),
       );
     }
+    if (data.containsKey('image_offset_x')) {
+      context.handle(
+        _imageOffsetXMeta,
+        imageOffsetX.isAcceptableOrUnknown(
+          data['image_offset_x']!,
+          _imageOffsetXMeta,
+        ),
+      );
+    }
+    if (data.containsKey('image_offset_y')) {
+      context.handle(
+        _imageOffsetYMeta,
+        imageOffsetY.isAcceptableOrUnknown(
+          data['image_offset_y']!,
+          _imageOffsetYMeta,
+        ),
+      );
+    }
+    if (data.containsKey('image_scale_x')) {
+      context.handle(
+        _imageScaleXMeta,
+        imageScaleX.isAcceptableOrUnknown(
+          data['image_scale_x']!,
+          _imageScaleXMeta,
+        ),
+      );
+    }
+    if (data.containsKey('image_scale_y')) {
+      context.handle(
+        _imageScaleYMeta,
+        imageScaleY.isAcceptableOrUnknown(
+          data['image_scale_y']!,
+          _imageScaleYMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2718,6 +3007,22 @@ class $QuotationItemsTable extends QuotationItems
         DriftSqlType.bool,
         data['${effectivePrefix}is_optional'],
       )!,
+      imageOffsetX: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}image_offset_x'],
+      ),
+      imageOffsetY: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}image_offset_y'],
+      ),
+      imageScaleX: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}image_scale_x'],
+      ),
+      imageScaleY: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}image_scale_y'],
+      ),
     );
   }
 
@@ -2744,6 +3049,14 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
   /// Optional items are shown on the quotation (with a red OPTION marker)
   /// but excluded from quantities and totals.
   final bool isOptional;
+
+  /// PDF photo-box framing, snapshotted from the product image at the time
+  /// this item was added — see the class comment above for why product
+  /// data is copied rather than referenced.
+  final double? imageOffsetX;
+  final double? imageOffsetY;
+  final double? imageScaleX;
+  final double? imageScaleY;
   const QuotationItem({
     required this.id,
     required this.quotationId,
@@ -2758,6 +3071,10 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     required this.taxRate,
     required this.sortOrder,
     required this.isOptional,
+    this.imageOffsetX,
+    this.imageOffsetY,
+    this.imageScaleX,
+    this.imageScaleY,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2777,6 +3094,18 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     map['tax_rate'] = Variable<double>(taxRate);
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_optional'] = Variable<bool>(isOptional);
+    if (!nullToAbsent || imageOffsetX != null) {
+      map['image_offset_x'] = Variable<double>(imageOffsetX);
+    }
+    if (!nullToAbsent || imageOffsetY != null) {
+      map['image_offset_y'] = Variable<double>(imageOffsetY);
+    }
+    if (!nullToAbsent || imageScaleX != null) {
+      map['image_scale_x'] = Variable<double>(imageScaleX);
+    }
+    if (!nullToAbsent || imageScaleY != null) {
+      map['image_scale_y'] = Variable<double>(imageScaleY);
+    }
     return map;
   }
 
@@ -2797,6 +3126,18 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       taxRate: Value(taxRate),
       sortOrder: Value(sortOrder),
       isOptional: Value(isOptional),
+      imageOffsetX: imageOffsetX == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageOffsetX),
+      imageOffsetY: imageOffsetY == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageOffsetY),
+      imageScaleX: imageScaleX == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageScaleX),
+      imageScaleY: imageScaleY == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageScaleY),
     );
   }
 
@@ -2819,6 +3160,10 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       taxRate: serializer.fromJson<double>(json['taxRate']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isOptional: serializer.fromJson<bool>(json['isOptional']),
+      imageOffsetX: serializer.fromJson<double?>(json['imageOffsetX']),
+      imageOffsetY: serializer.fromJson<double?>(json['imageOffsetY']),
+      imageScaleX: serializer.fromJson<double?>(json['imageScaleX']),
+      imageScaleY: serializer.fromJson<double?>(json['imageScaleY']),
     );
   }
   @override
@@ -2838,6 +3183,10 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       'taxRate': serializer.toJson<double>(taxRate),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isOptional': serializer.toJson<bool>(isOptional),
+      'imageOffsetX': serializer.toJson<double?>(imageOffsetX),
+      'imageOffsetY': serializer.toJson<double?>(imageOffsetY),
+      'imageScaleX': serializer.toJson<double?>(imageScaleX),
+      'imageScaleY': serializer.toJson<double?>(imageScaleY),
     };
   }
 
@@ -2855,6 +3204,10 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     double? taxRate,
     int? sortOrder,
     bool? isOptional,
+    Value<double?> imageOffsetX = const Value.absent(),
+    Value<double?> imageOffsetY = const Value.absent(),
+    Value<double?> imageScaleX = const Value.absent(),
+    Value<double?> imageScaleY = const Value.absent(),
   }) => QuotationItem(
     id: id ?? this.id,
     quotationId: quotationId ?? this.quotationId,
@@ -2869,6 +3222,10 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     taxRate: taxRate ?? this.taxRate,
     sortOrder: sortOrder ?? this.sortOrder,
     isOptional: isOptional ?? this.isOptional,
+    imageOffsetX: imageOffsetX.present ? imageOffsetX.value : this.imageOffsetX,
+    imageOffsetY: imageOffsetY.present ? imageOffsetY.value : this.imageOffsetY,
+    imageScaleX: imageScaleX.present ? imageScaleX.value : this.imageScaleX,
+    imageScaleY: imageScaleY.present ? imageScaleY.value : this.imageScaleY,
   );
   QuotationItem copyWithCompanion(QuotationItemsCompanion data) {
     return QuotationItem(
@@ -2891,6 +3248,18 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
       isOptional: data.isOptional.present
           ? data.isOptional.value
           : this.isOptional,
+      imageOffsetX: data.imageOffsetX.present
+          ? data.imageOffsetX.value
+          : this.imageOffsetX,
+      imageOffsetY: data.imageOffsetY.present
+          ? data.imageOffsetY.value
+          : this.imageOffsetY,
+      imageScaleX: data.imageScaleX.present
+          ? data.imageScaleX.value
+          : this.imageScaleX,
+      imageScaleY: data.imageScaleY.present
+          ? data.imageScaleY.value
+          : this.imageScaleY,
     );
   }
 
@@ -2909,7 +3278,11 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
           ..write('unitPrice: $unitPrice, ')
           ..write('taxRate: $taxRate, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('isOptional: $isOptional')
+          ..write('isOptional: $isOptional, ')
+          ..write('imageOffsetX: $imageOffsetX, ')
+          ..write('imageOffsetY: $imageOffsetY, ')
+          ..write('imageScaleX: $imageScaleX, ')
+          ..write('imageScaleY: $imageScaleY')
           ..write(')'))
         .toString();
   }
@@ -2929,6 +3302,10 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
     taxRate,
     sortOrder,
     isOptional,
+    imageOffsetX,
+    imageOffsetY,
+    imageScaleX,
+    imageScaleY,
   );
   @override
   bool operator ==(Object other) =>
@@ -2946,7 +3323,11 @@ class QuotationItem extends DataClass implements Insertable<QuotationItem> {
           other.unitPrice == this.unitPrice &&
           other.taxRate == this.taxRate &&
           other.sortOrder == this.sortOrder &&
-          other.isOptional == this.isOptional);
+          other.isOptional == this.isOptional &&
+          other.imageOffsetX == this.imageOffsetX &&
+          other.imageOffsetY == this.imageOffsetY &&
+          other.imageScaleX == this.imageScaleX &&
+          other.imageScaleY == this.imageScaleY);
 }
 
 class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
@@ -2963,6 +3344,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
   final Value<double> taxRate;
   final Value<int> sortOrder;
   final Value<bool> isOptional;
+  final Value<double?> imageOffsetX;
+  final Value<double?> imageOffsetY;
+  final Value<double?> imageScaleX;
+  final Value<double?> imageScaleY;
   const QuotationItemsCompanion({
     this.id = const Value.absent(),
     this.quotationId = const Value.absent(),
@@ -2977,6 +3362,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     this.taxRate = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isOptional = const Value.absent(),
+    this.imageOffsetX = const Value.absent(),
+    this.imageOffsetY = const Value.absent(),
+    this.imageScaleX = const Value.absent(),
+    this.imageScaleY = const Value.absent(),
   });
   QuotationItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -2992,6 +3381,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     this.taxRate = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.isOptional = const Value.absent(),
+    this.imageOffsetX = const Value.absent(),
+    this.imageOffsetY = const Value.absent(),
+    this.imageScaleX = const Value.absent(),
+    this.imageScaleY = const Value.absent(),
   }) : quotationId = Value(quotationId),
        itemCode = Value(itemCode);
   static Insertable<QuotationItem> custom({
@@ -3008,6 +3401,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     Expression<double>? taxRate,
     Expression<int>? sortOrder,
     Expression<bool>? isOptional,
+    Expression<double>? imageOffsetX,
+    Expression<double>? imageOffsetY,
+    Expression<double>? imageScaleX,
+    Expression<double>? imageScaleY,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3023,6 +3420,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
       if (taxRate != null) 'tax_rate': taxRate,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isOptional != null) 'is_optional': isOptional,
+      if (imageOffsetX != null) 'image_offset_x': imageOffsetX,
+      if (imageOffsetY != null) 'image_offset_y': imageOffsetY,
+      if (imageScaleX != null) 'image_scale_x': imageScaleX,
+      if (imageScaleY != null) 'image_scale_y': imageScaleY,
     });
   }
 
@@ -3040,6 +3441,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     Value<double>? taxRate,
     Value<int>? sortOrder,
     Value<bool>? isOptional,
+    Value<double?>? imageOffsetX,
+    Value<double?>? imageOffsetY,
+    Value<double?>? imageScaleX,
+    Value<double?>? imageScaleY,
   }) {
     return QuotationItemsCompanion(
       id: id ?? this.id,
@@ -3055,6 +3460,10 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
       taxRate: taxRate ?? this.taxRate,
       sortOrder: sortOrder ?? this.sortOrder,
       isOptional: isOptional ?? this.isOptional,
+      imageOffsetX: imageOffsetX ?? this.imageOffsetX,
+      imageOffsetY: imageOffsetY ?? this.imageOffsetY,
+      imageScaleX: imageScaleX ?? this.imageScaleX,
+      imageScaleY: imageScaleY ?? this.imageScaleY,
     );
   }
 
@@ -3100,6 +3509,18 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
     if (isOptional.present) {
       map['is_optional'] = Variable<bool>(isOptional.value);
     }
+    if (imageOffsetX.present) {
+      map['image_offset_x'] = Variable<double>(imageOffsetX.value);
+    }
+    if (imageOffsetY.present) {
+      map['image_offset_y'] = Variable<double>(imageOffsetY.value);
+    }
+    if (imageScaleX.present) {
+      map['image_scale_x'] = Variable<double>(imageScaleX.value);
+    }
+    if (imageScaleY.present) {
+      map['image_scale_y'] = Variable<double>(imageScaleY.value);
+    }
     return map;
   }
 
@@ -3118,7 +3539,11 @@ class QuotationItemsCompanion extends UpdateCompanion<QuotationItem> {
           ..write('unitPrice: $unitPrice, ')
           ..write('taxRate: $taxRate, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('isOptional: $isOptional')
+          ..write('isOptional: $isOptional, ')
+          ..write('imageOffsetX: $imageOffsetX, ')
+          ..write('imageOffsetY: $imageOffsetY, ')
+          ..write('imageScaleX: $imageScaleX, ')
+          ..write('imageScaleY: $imageScaleY')
           ..write(')'))
         .toString();
   }
@@ -4789,6 +5214,10 @@ typedef $$ProductImagesTableCreateCompanionBuilder =
       required int productId,
       required String path,
       Value<int> sortOrder,
+      Value<double?> offsetX,
+      Value<double?> offsetY,
+      Value<double?> scaleX,
+      Value<double?> scaleY,
     });
 typedef $$ProductImagesTableUpdateCompanionBuilder =
     ProductImagesCompanion Function({
@@ -4796,6 +5225,10 @@ typedef $$ProductImagesTableUpdateCompanionBuilder =
       Value<int> productId,
       Value<String> path,
       Value<int> sortOrder,
+      Value<double?> offsetX,
+      Value<double?> offsetY,
+      Value<double?> scaleX,
+      Value<double?> scaleY,
     });
 
 class $$ProductImagesTableFilterComposer
@@ -4824,6 +5257,26 @@ class $$ProductImagesTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get offsetX => $composableBuilder(
+    column: $table.offsetX,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get offsetY => $composableBuilder(
+    column: $table.offsetY,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get scaleX => $composableBuilder(
+    column: $table.scaleX,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get scaleY => $composableBuilder(
+    column: $table.scaleY,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4856,6 +5309,26 @@ class $$ProductImagesTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get offsetX => $composableBuilder(
+    column: $table.offsetX,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get offsetY => $composableBuilder(
+    column: $table.offsetY,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get scaleX => $composableBuilder(
+    column: $table.scaleX,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get scaleY => $composableBuilder(
+    column: $table.scaleY,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProductImagesTableAnnotationComposer
@@ -4878,6 +5351,18 @@ class $$ProductImagesTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<double> get offsetX =>
+      $composableBuilder(column: $table.offsetX, builder: (column) => column);
+
+  GeneratedColumn<double> get offsetY =>
+      $composableBuilder(column: $table.offsetY, builder: (column) => column);
+
+  GeneratedColumn<double> get scaleX =>
+      $composableBuilder(column: $table.scaleX, builder: (column) => column);
+
+  GeneratedColumn<double> get scaleY =>
+      $composableBuilder(column: $table.scaleY, builder: (column) => column);
 }
 
 class $$ProductImagesTableTableManager
@@ -4915,11 +5400,19 @@ class $$ProductImagesTableTableManager
                 Value<int> productId = const Value.absent(),
                 Value<String> path = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<double?> offsetX = const Value.absent(),
+                Value<double?> offsetY = const Value.absent(),
+                Value<double?> scaleX = const Value.absent(),
+                Value<double?> scaleY = const Value.absent(),
               }) => ProductImagesCompanion(
                 id: id,
                 productId: productId,
                 path: path,
                 sortOrder: sortOrder,
+                offsetX: offsetX,
+                offsetY: offsetY,
+                scaleX: scaleX,
+                scaleY: scaleY,
               ),
           createCompanionCallback:
               ({
@@ -4927,11 +5420,19 @@ class $$ProductImagesTableTableManager
                 required int productId,
                 required String path,
                 Value<int> sortOrder = const Value.absent(),
+                Value<double?> offsetX = const Value.absent(),
+                Value<double?> offsetY = const Value.absent(),
+                Value<double?> scaleX = const Value.absent(),
+                Value<double?> scaleY = const Value.absent(),
               }) => ProductImagesCompanion.insert(
                 id: id,
                 productId: productId,
                 path: path,
                 sortOrder: sortOrder,
+                offsetX: offsetX,
+                offsetY: offsetY,
+                scaleX: scaleX,
+                scaleY: scaleY,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -5332,6 +5833,10 @@ typedef $$QuotationItemsTableCreateCompanionBuilder =
       Value<double> taxRate,
       Value<int> sortOrder,
       Value<bool> isOptional,
+      Value<double?> imageOffsetX,
+      Value<double?> imageOffsetY,
+      Value<double?> imageScaleX,
+      Value<double?> imageScaleY,
     });
 typedef $$QuotationItemsTableUpdateCompanionBuilder =
     QuotationItemsCompanion Function({
@@ -5348,6 +5853,10 @@ typedef $$QuotationItemsTableUpdateCompanionBuilder =
       Value<double> taxRate,
       Value<int> sortOrder,
       Value<bool> isOptional,
+      Value<double?> imageOffsetX,
+      Value<double?> imageOffsetY,
+      Value<double?> imageScaleX,
+      Value<double?> imageScaleY,
     });
 
 class $$QuotationItemsTableFilterComposer
@@ -5421,6 +5930,26 @@ class $$QuotationItemsTableFilterComposer
 
   ColumnFilters<bool> get isOptional => $composableBuilder(
     column: $table.isOptional,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get imageOffsetX => $composableBuilder(
+    column: $table.imageOffsetX,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get imageOffsetY => $composableBuilder(
+    column: $table.imageOffsetY,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get imageScaleX => $composableBuilder(
+    column: $table.imageScaleX,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get imageScaleY => $composableBuilder(
+    column: $table.imageScaleY,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5498,6 +6027,26 @@ class $$QuotationItemsTableOrderingComposer
     column: $table.isOptional,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get imageOffsetX => $composableBuilder(
+    column: $table.imageOffsetX,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get imageOffsetY => $composableBuilder(
+    column: $table.imageOffsetY,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get imageScaleX => $composableBuilder(
+    column: $table.imageScaleX,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get imageScaleY => $composableBuilder(
+    column: $table.imageScaleY,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$QuotationItemsTableAnnotationComposer
@@ -5553,6 +6102,26 @@ class $$QuotationItemsTableAnnotationComposer
     column: $table.isOptional,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get imageOffsetX => $composableBuilder(
+    column: $table.imageOffsetX,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get imageOffsetY => $composableBuilder(
+    column: $table.imageOffsetY,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get imageScaleX => $composableBuilder(
+    column: $table.imageScaleX,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get imageScaleY => $composableBuilder(
+    column: $table.imageScaleY,
+    builder: (column) => column,
+  );
 }
 
 class $$QuotationItemsTableTableManager
@@ -5601,6 +6170,10 @@ class $$QuotationItemsTableTableManager
                 Value<double> taxRate = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isOptional = const Value.absent(),
+                Value<double?> imageOffsetX = const Value.absent(),
+                Value<double?> imageOffsetY = const Value.absent(),
+                Value<double?> imageScaleX = const Value.absent(),
+                Value<double?> imageScaleY = const Value.absent(),
               }) => QuotationItemsCompanion(
                 id: id,
                 quotationId: quotationId,
@@ -5615,6 +6188,10 @@ class $$QuotationItemsTableTableManager
                 taxRate: taxRate,
                 sortOrder: sortOrder,
                 isOptional: isOptional,
+                imageOffsetX: imageOffsetX,
+                imageOffsetY: imageOffsetY,
+                imageScaleX: imageScaleX,
+                imageScaleY: imageScaleY,
               ),
           createCompanionCallback:
               ({
@@ -5631,6 +6208,10 @@ class $$QuotationItemsTableTableManager
                 Value<double> taxRate = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isOptional = const Value.absent(),
+                Value<double?> imageOffsetX = const Value.absent(),
+                Value<double?> imageOffsetY = const Value.absent(),
+                Value<double?> imageScaleX = const Value.absent(),
+                Value<double?> imageScaleY = const Value.absent(),
               }) => QuotationItemsCompanion.insert(
                 id: id,
                 quotationId: quotationId,
@@ -5645,6 +6226,10 @@ class $$QuotationItemsTableTableManager
                 taxRate: taxRate,
                 sortOrder: sortOrder,
                 isOptional: isOptional,
+                imageOffsetX: imageOffsetX,
+                imageOffsetY: imageOffsetY,
+                imageScaleX: imageScaleX,
+                imageScaleY: imageScaleY,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

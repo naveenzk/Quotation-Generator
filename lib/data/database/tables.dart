@@ -39,6 +39,13 @@ class ProductImages extends Table {
       integer().references(Products, #id, onDelete: KeyAction.cascade)();
   TextColumn get path => text()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// PDF photo-box framing (pan/zoom/stretch). Null = default framing
+  /// (contain-fit, centered) — the app's original look.
+  RealColumn get offsetX => real().nullable()();
+  RealColumn get offsetY => real().nullable()();
+  RealColumn get scaleX => real().nullable()();
+  RealColumn get scaleY => real().nullable()();
 }
 
 /// Quotation header.
@@ -82,6 +89,14 @@ class QuotationItems extends Table {
   /// Optional items are shown on the quotation (with a red OPTION marker)
   /// but excluded from quantities and totals.
   BoolColumn get isOptional => boolean().withDefault(const Constant(false))();
+
+  /// PDF photo-box framing, snapshotted from the product image at the time
+  /// this item was added — see the class comment above for why product
+  /// data is copied rather than referenced.
+  RealColumn get imageOffsetX => real().nullable()();
+  RealColumn get imageOffsetY => real().nullable()();
+  RealColumn get imageScaleX => real().nullable()();
+  RealColumn get imageScaleY => real().nullable()();
 }
 
 /// Simple key/value application settings.

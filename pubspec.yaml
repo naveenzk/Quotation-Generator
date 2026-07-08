@@ -30,6 +30,7 @@ dependencies:
   # PDF
   pdf: ^3.11.5
   printing: ^5.14.2
+  vector_math: ^2.2.0
 
   # Utilities
   uuid: ^4.5.2

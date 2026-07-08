@@ -16,7 +16,8 @@ class ProductDetails {
   final String categoryName;
   final List<ProductImage> images;
 
-  String? get primaryImage => images.isEmpty ? null : images.first.path;
+  ProductImage? get primaryImageRow => images.isEmpty ? null : images.first;
+  String? get primaryImage => primaryImageRow?.path;
 }
 
 enum ProductSort { nameAsc, nameDesc, priceAsc, priceDesc, newest, code }
@@ -173,6 +174,24 @@ class ProductRepository {
         }
       });
 
+  /// Sets the PDF photo-box framing (pan/zoom/stretch) for one product
+  /// image. Pass null to reset a value back to the default framing.
+  Future<void> setImageTransform(
+    int imageId, {
+    double? offsetX,
+    double? offsetY,
+    double? scaleX,
+    double? scaleY,
+  }) async {
+    await (_db.update(_db.productImages)..where((i) => i.id.equals(imageId)))
+        .write(ProductImagesCompanion(
+      offsetX: Value(offsetX),
+      offsetY: Value(offsetY),
+      scaleX: Value(scaleX),
+      scaleY: Value(scaleY),
+    ));
+  }
+
   Future<void> _addImages(
       int productId, List<String> sourcePaths, int startOrder) async {
     var order = startOrder;
@@ -254,6 +273,10 @@ class ProductRepository {
                     productId: copy.id,
                     path: copied,
                     sortOrder: Value(order++),
+                    offsetX: Value(img.offsetX),
+                    offsetY: Value(img.offsetY),
+                    scaleX: Value(img.scaleX),
+                    scaleY: Value(img.scaleY),
                   ));
             }
           }
