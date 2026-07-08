@@ -419,7 +419,11 @@ class PdfService {
                               transform: Matrix4.identity()
                                 ..translateByDouble(
                                   item.imageOffsetX ?? 0,
-                                  item.imageOffsetY ?? 0,
+                                  // PDF space has Y increasing upward, but
+                                  // the editor's offsetY follows Flutter's
+                                  // screen convention (Y down) — flip sign
+                                  // so "drag down" pans down in both.
+                                  -(item.imageOffsetY ?? 0),
                                   0,
                                   1,
                                 )

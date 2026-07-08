@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -88,10 +89,12 @@ class _ImageTransformEditorState extends State<_ImageTransformEditor> {
   static const double _photoWidth = 98;
   static const double _photoHeight = 124;
   static const double _wSno = 25;
+  static const double _wCode = 139;
   static const double _wDesc = 239.3;
   static const double _wQty = 25.5;
   static const double _wPrice = 81.5;
   static const double _wTotal = 61.3;
+  static const double _lineHeight = 11.05;
 
   static const double _maxOffset = 60;
   static const double _minScale = 0.4;
@@ -134,6 +137,17 @@ class _ImageTransformEditorState extends State<_ImageTransformEditor> {
       _scaleX = (_scaleX * factor).clamp(_minScale, _maxScale);
       _scaleY = (_scaleY * factor).clamp(_minScale, _maxScale);
     });
+  }
+
+  /// Representative uniform scale for the "Diagonal" slider — moving it
+  /// zooms width and height together, preserving whatever stretch ratio
+  /// the Width/Height sliders already set.
+  double get _diagonalValue => math.sqrt(_scaleX * _scaleY);
+
+  void _setDiagonal(double value) {
+    final current = _diagonalValue;
+    if (current <= 0) return;
+    _zoom(value / current);
   }
 
   void _apply() {
@@ -181,7 +195,19 @@ class _ImageTransformEditorState extends State<_ImageTransformEditor> {
                 ),
                 const SizedBox(height: 14),
                 _quotationRowPreview(colors),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(left: 27, top: 2),
+                  child: Text('Pictures are indicative and for '
+                      'Illustration purpose only',
+                      style: TextStyle(
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                          color: colors.textSecondary)),
+                ),
                 const SizedBox(height: 18),
+                _stretchSlider('Diagonal', _diagonalValue, _setDiagonal),
+                const Divider(height: 20),
                 _stretchSlider(
                     'Width', _scaleX, (v) => setState(() => _scaleX = v)),
                 _stretchSlider(
@@ -216,8 +242,13 @@ class _ImageTransformEditorState extends State<_ImageTransformEditor> {
     return Row(
       children: [
         SizedBox(
-            width: 50,
-            child: Text(label, style: const TextStyle(fontSize: 12))),
+          width: 68,
+          child: Text(label,
+              style: const TextStyle(fontSize: 12),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.visible),
+        ),
         Expanded(
           child: Slider(
             min: _minScale,
@@ -238,34 +269,54 @@ class _ImageTransformEditorState extends State<_ImageTransformEditor> {
 
   Widget _quotationRowPreview(AppColors colors) {
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: colors.border)),
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(width: 0.75, color: colors.text)),
+      ),
+      padding: const EdgeInsets.only(top: 8, bottom: 1),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(
             width: _wSno,
-            child: Text('1.', style: TextStyle(fontSize: 9)),
+            child: Padding(
+              padding: EdgeInsets.only(left: 10, top: 11),
+              child: Text('1.', style: TextStyle(fontSize: 9)),
+            ),
           ),
-          _photoBox(colors),
-          const SizedBox(width: 6),
+          SizedBox(
+            width: _wCode,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Align(
+                  alignment: Alignment.topCenter, child: _photoBox(colors)),
+            ),
+          ),
           SizedBox(width: _wDesc, child: _descriptionBlock()),
           SizedBox(
             width: _wQty,
-            child: const Text('1',
-                style: TextStyle(fontSize: 9), textAlign: TextAlign.center),
+            child: const Padding(
+              padding: EdgeInsets.only(top: 11),
+              child: Text('1',
+                  style: TextStyle(fontSize: 9), textAlign: TextAlign.center),
+            ),
           ),
           SizedBox(
             width: _wPrice,
-            child: Text(Formatters.amount(widget.unitPrice),
-                style: const TextStyle(fontSize: 9),
-                textAlign: TextAlign.right),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 11, right: 5),
+              child: Text(Formatters.amount(widget.unitPrice),
+                  style: const TextStyle(fontSize: 9),
+                  textAlign: TextAlign.right),
+            ),
           ),
           SizedBox(
             width: _wTotal,
-            child: Text(Formatters.amount(widget.unitPrice),
-                style: const TextStyle(fontSize: 9),
-                textAlign: TextAlign.right),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 11),
+              child: Text(Formatters.amount(widget.unitPrice),
+                  style: const TextStyle(fontSize: 9),
+                  textAlign: TextAlign.right),
+            ),
           ),
         ],
       ),
@@ -281,15 +332,17 @@ class _ImageTransformEditorState extends State<_ImageTransformEditor> {
         (l) => l.trim().toLowerCase().startsWith('warranty'));
     const style = TextStyle(fontSize: 9);
     const bold = TextStyle(fontSize: 9, fontWeight: FontWeight.bold);
+    Widget spaced(Widget child) =>
+        Padding(padding: const EdgeInsets.only(bottom: 1.4), child: child);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.categoryName.isNotEmpty)
-          Text(widget.categoryName, style: bold),
-        Text(widget.itemCode, style: bold),
+          spaced(Text(widget.categoryName, style: bold)),
+        spaced(Text(widget.itemCode, style: bold)),
         for (var i = 0; i < lines.length; i++) ...[
-          if (i == warrantyIdx && i > 0) const SizedBox(height: 8),
-          Text(lines[i], style: style),
+          if (i == warrantyIdx && i > 0) const SizedBox(height: _lineHeight),
+          spaced(Text(lines[i], style: style)),
         ],
       ],
     );

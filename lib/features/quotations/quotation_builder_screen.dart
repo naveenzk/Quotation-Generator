@@ -228,6 +228,13 @@ class _QuotationBuilderScreenState
   double get _grandTotal => _subtotal + _taxAmount + _delivery;
 
   void _addProduct(ProductDetails details) {
+    final alreadyAdded = _items.any((i) => details.product.id != null
+        ? i.productId == details.product.id
+        : i.itemCode == details.product.productCode);
+    if (alreadyAdded) {
+      showError(context, '${details.product.name} is already added');
+      return;
+    }
     setState(() => _items.add(BuilderItem.fromProduct(details)));
   }
 
