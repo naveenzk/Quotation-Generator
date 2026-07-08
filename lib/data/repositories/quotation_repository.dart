@@ -138,15 +138,18 @@ class QuotationRepository {
     required List<QuotationItemsCompanion> items,
   }) =>
       guard(() async {
-        if (header.quotationNumber.present &&
-            await numberExists(header.quotationNumber.value, excludeId: id)) {
-          throw Exception(
-              'Quotation number "${header.quotationNumber.value}" already exists');
-        }
         if (items.isEmpty) {
           throw Exception('Add at least one item to the quotation');
         }
         return _db.transaction(() async {
+          // Checked inside the transaction (not before it) so two concurrent
+          // saves can't both pass the check before either one writes.
+          if (header.quotationNumber.present &&
+              await numberExists(header.quotationNumber.value,
+                  excludeId: id)) {
+            throw Exception(
+                'Quotation number "${header.quotationNumber.value}" already exists');
+          }
           int quotationId;
           if (id == null) {
             final inserted =
@@ -184,11 +187,13 @@ class QuotationRepository {
   Future<Result<int>> duplicate(int id, String newNumber) => guard(() async {
         final details = await getDetails(id);
         if (details == null) throw Exception('Quotation not found');
-        if (await numberExists(newNumber)) {
-          throw Exception('Quotation number "$newNumber" already exists');
-        }
         final q = details.quotation;
         return _db.transaction(() async {
+          // Checked inside the transaction so a concurrent save/duplicate
+          // can't slip the same number past this check before either commits.
+          if (await numberExists(newNumber)) {
+            throw Exception('Quotation number "$newNumber" already exists');
+          }
           final copy =
               await _db.into(_db.quotations).insertReturning(QuotationsCompanion(
                     quotationNumber: Value(newNumber),

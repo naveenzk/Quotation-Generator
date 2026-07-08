@@ -37,13 +37,20 @@ class SeedService {
   }
 
   Future<void> _seedCompanyInfo() async {
-    String logoPath = '';
-    try {
-      final bytes = await rootBundle.load('assets/seed/images/company_logo.png');
-      logoPath =
-          await _images.importBytes(bytes.buffer.asUint8List(), '.png');
-    } catch (_) {
-      // Logo asset missing — company can set one in Settings.
+    // If a prior run already imported the logo (e.g. this step succeeded
+    // but a later seeding step threw, so seedIfNeeded retries on next
+    // launch), reuse it instead of importing a fresh copy each retry and
+    // orphaning the previous file.
+    var logoPath = (await _settings.getCompanyInfo()).logoPath;
+    if (logoPath.isEmpty) {
+      try {
+        final bytes =
+            await rootBundle.load('assets/seed/images/company_logo.png');
+        logoPath =
+            await _images.importBytes(bytes.buffer.asUint8List(), '.png');
+      } catch (_) {
+        // Logo asset missing — company can set one in Settings.
+      }
     }
 
     await _settings.saveCompanyInfo(CompanyInfosCompanion(

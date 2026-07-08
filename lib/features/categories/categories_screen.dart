@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/responsive.dart';
 import '../../core/utils/validators.dart';
 import '../../data/database/app_database.dart';
 import '../../shared/widgets/common.dart';
@@ -34,14 +35,15 @@ class CategoriesPanel extends ConsumerWidget {
     final count = categories.value?.length ?? 0;
 
     return TableCard(
-      toolbar: [
+      toolbarLeading: [
         SearchField(
           hint: 'Search categories…',
           onChanged: (v) =>
               ref.read(categorySearchProvider.notifier).state = v,
           width: 260,
         ),
-        const Spacer(),
+      ],
+      toolbarActions: [
         FilledButton.icon(
           onPressed: () => showCategoryEditor(context, ref),
           icon: const Icon(Icons.add, size: 18),
@@ -56,7 +58,8 @@ class CategoriesPanel extends ConsumerWidget {
           Expanded(child: Text('Action', style: th)),
         ],
       ),
-      footerText: 'Showing $count of $count entries',
+      footerText: '$count ${count == 1 ? 'entry' : 'entries'}',
+      minTableWidth: 600,
       body: categories.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>
@@ -125,7 +128,8 @@ Future<void> showCategoryEditor(BuildContext context, WidgetRef ref,
     builder: (context) => AlertDialog(
       title: Text(category == null ? 'Add Category' : 'Edit Category'),
       content: SizedBox(
-        width: 420,
+        width: dialogConstraints(context, maxWidth: 420, maxHeight: 400)
+            .maxWidth,
         child: Form(
           key: formKey,
           child: Column(

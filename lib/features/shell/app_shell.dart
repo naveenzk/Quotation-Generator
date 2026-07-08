@@ -7,6 +7,10 @@ import '../../core/theme/app_theme.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../shared/widgets/common.dart';
 
+/// Below this width the nav bar drops to icon-only buttons and a smaller
+/// logo so it never overflows on a narrow desktop window.
+const double _navCompactWidth = 640;
+
 /// Root layout: top bar in the FurniPro reference style — brand block on the
 /// left, bordered nav buttons and the light/dark toggle on the right.
 class AppShell extends ConsumerWidget {
@@ -40,52 +44,54 @@ class AppShell extends ConsumerWidget {
               color: colors.card,
               border: Border(bottom: BorderSide(color: colors.border)),
             ),
-            child: Row(
-              children: [
-                _HoverScale(
-                  child: InkWell(
-                    onTap: () => context.go('/quotations/new'),
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: StoredImage(
-                        path: logoPath,
-                        width: 132,
-                        height: 36,
-                        fit: BoxFit.contain,
-                        borderRadius: BorderRadius.circular(6),
-                        fallbackIcon: Icons.business_outlined,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxWidth < _navCompactWidth;
+                return Row(
+                  children: [
+                    _HoverScale(
+                      child: InkWell(
+                        onTap: () => context.go('/quotations/new'),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: StoredImage(
+                            path: logoPath,
+                            width: compact ? 40 : 132,
+                            height: 36,
+                            fit: BoxFit.contain,
+                            borderRadius: BorderRadius.circular(6),
+                            fallbackIcon: Icons.business_outlined,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-               
-                const Spacer(),
-             
-                const SizedBox(width: 8),
-                for (final d in _destinations) ...[
-                  _NavButton(
-                    icon: d.icon,
-                    label: d.label,
-                    selected: d.path == '/quotations'
-                        ? location == '/quotations'
-                        : location.startsWith(d.path),
-                    onTap: () => context.go(d.path),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Container(
-                  width: 1,
-                  height: 22,
-                  color: colors.border,
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                ),
-                _ThemeToggle(
-                  isDark: isDark,
-                  onTap: () => ref.read(settingsRepositoryProvider).set(
-                      SettingKeys.themeMode, isDark ? 'light' : 'dark'),
-                ),
-              ],
+                    const Spacer(),
+                    const SizedBox(width: 8),
+                    for (final d in _destinations) ...[
+                      _NavButton(
+                        icon: d.icon,
+                        label: d.label,
+                        showLabel: !compact,
+                        selected: location.startsWith(d.path),
+                        onTap: () => context.go(d.path),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Container(
+                      width: 1,
+                      height: 22,
+                      color: colors.border,
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                    ),
+                    _ThemeToggle(
+                      isDark: isDark,
+                      onTap: () => ref.read(settingsRepositoryProvider).set(
+                          SettingKeys.themeMode, isDark ? 'light' : 'dark'),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           Expanded(child: child),
@@ -150,11 +156,13 @@ class _NavButton extends StatefulWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.showLabel = true,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
+  final bool showLabel;
   final VoidCallback onTap;
 
   @override
@@ -186,38 +194,44 @@ class _NavButtonState extends State<_NavButton> {
       borderColor = colors.border;
     }
 
+    final button = AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.symmetric(
+          horizontal: widget.showLabel ? 12 : 9, vertical: 8),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+        border: Border.all(color: borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(widget.icon, size: 16, color: foreground),
+          if (widget.showLabel) ...[
+            const SizedBox(width: 6),
+            Text(
+              widget.label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: foreground,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-            border: Border.all(color: borderColor),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(widget.icon, size: 16, color: foreground),
-              const SizedBox(width: 6),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight:
-                      selected ? FontWeight.w600 : FontWeight.w500,
-                  color: foreground,
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: widget.showLabel
+            ? button
+            : Tooltip(message: widget.label, child: button),
       ),
     );
   }

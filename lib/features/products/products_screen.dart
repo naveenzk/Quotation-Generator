@@ -138,13 +138,12 @@ class _FurnitureTable extends ConsumerWidget {
     final list = products.value ?? const <ProductDetails>[];
 
     return TableCard(
-      toolbar: [
+      toolbarLeading: [
         SearchField(
           hint: 'Search furniture…',
           onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
           width: 260,
         ),
-        const SizedBox(width: 8),
         DropdownMenu<int?>(
           width: 190,
           initialSelection: categoryFilter,
@@ -166,7 +165,6 @@ class _FurnitureTable extends ConsumerWidget {
           onSelected: (v) =>
               ref.read(_categoryFilterProvider.notifier).state = v,
         ),
-        const SizedBox(width: 8),
         PopupMenuButton<ProductSort>(
           tooltip: 'Sort',
           initialValue: sort,
@@ -191,7 +189,8 @@ class _FurnitureTable extends ConsumerWidget {
             child: Icon(Icons.sort),
           ),
         ),
-        const Spacer(),
+      ],
+      toolbarActions: [
         FilledButton.icon(
           onPressed: () => showProductEditor(context, ref),
           icon: const Icon(Icons.add, size: 18),
@@ -208,7 +207,8 @@ class _FurnitureTable extends ConsumerWidget {
           Expanded(child: Text('Action', style: th)),
         ],
       ),
-      footerText: 'Showing ${list.length} of ${list.length} entries',
+      footerText: '${list.length} ${list.length == 1 ? 'entry' : 'entries'}',
+      minTableWidth: 760,
       body: products.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) =>

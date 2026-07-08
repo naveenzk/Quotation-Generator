@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/responsive.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/quotation_repository.dart';
@@ -197,8 +198,15 @@ class _QuotationBuilderScreenState
 
   double get _subtotal =>
       _items.fold(0, (sum, i) => sum + (i.isOptional ? 0 : i.lineTotal));
-  double get _taxPercent => double.tryParse(_taxCtrl.text) ?? 0;
-  double get _delivery => double.tryParse(_deliveryCtrl.text) ?? 0;
+  double get _taxPercent {
+    final v = double.tryParse(_taxCtrl.text) ?? 0;
+    return v < 0 ? 0 : v;
+  }
+
+  double get _delivery {
+    final v = double.tryParse(_deliveryCtrl.text) ?? 0;
+    return v < 0 ? 0 : v;
+  }
   double get _taxAmount => _subtotal * _taxPercent / 100;
   double get _grandTotal => _subtotal + _taxAmount + _delivery;
 
@@ -330,7 +338,8 @@ class _QuotationBuilderScreenState
       context: context,
       builder: (context) => Dialog(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900, maxHeight: 760),
+          constraints:
+              dialogConstraints(context, maxWidth: 900, maxHeight: 760),
           child: Column(
             children: [
               Padding(
@@ -438,20 +447,39 @@ class _QuotationBuilderScreenState
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
             children: [
-              _headerForm(),
-              const SizedBox(height: 12),
-              _itemsTable(),
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: _notesAndTerms()),
-                  const SizedBox(width: 12),
-                  SizedBox(width: 330, child: _totalsCard()),
-                ],
+              MaxWidthBox(
+                child: Column(
+                  children: [
+                    _headerForm(),
+                    const SizedBox(height: 12),
+                    _itemsTable(),
+                    const SizedBox(height: 12),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth < 720) {
+                          return Column(
+                            children: [
+                              _notesAndTerms(),
+                              const SizedBox(height: 12),
+                              _totalsCard(),
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _notesAndTerms()),
+                            const SizedBox(width: 12),
+                            SizedBox(width: 330, child: _totalsCard()),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _actionButtons(),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              _actionButtons(),
             ],
           ),
         ),
@@ -468,13 +496,54 @@ class _QuotationBuilderScreenState
       confirmLabel: 'Clear Form',
     );
     if (!confirmed || !mounted) return;
+    // Detach from whatever quotation was loaded so Save creates a brand new
+    // record instead of overwriting it, and re-derive a fresh quotation
+    // number/defaults exactly like opening the screen with no id would.
+    final settings = ref.read(settingsRepositoryProvider);
+    final prefix = await settings.get(SettingKeys.quotationPrefix,
+        fallback: AppDefaults.quotationPrefix);
+    final nextNumber =
+        await ref.read(quotationRepositoryProvider).nextQuotationNumber(prefix);
+    final taxPercent = await settings.get(SettingKeys.taxPercent,
+        fallback: AppDefaults.taxPercent);
+    final terms = await settings.get(SettingKeys.defaultTerms,
+        fallback: AppDefaults.defaultTerms);
+    final salesperson =
+        await settings.get(SettingKeys.defaultSalesperson);
+    if (!mounted) return;
     setState(() {
+      _quotationId = null;
       _customerNameCtrl.clear();
+      _numberCtrl.text = nextNumber;
       _projectCtrl.clear();
+      _salespersonCtrl.text = salesperson;
       _notesCtrl.clear();
+      _termsCtrl.text = terms;
+      _taxCtrl.text = taxPercent;
+      _deliveryCtrl.text = '0';
       _items.clear();
       _date = DateTime.now();
     });
+  }
+
+  bool get _hasContent =>
+      _items.isNotEmpty ||
+      _customerNameCtrl.text.trim().isNotEmpty ||
+      _projectCtrl.text.trim().isNotEmpty ||
+      _notesCtrl.text.trim().isNotEmpty;
+
+  Future<void> _confirmBack() async {
+    if (!_hasContent) {
+      context.go('/quotations');
+      return;
+    }
+    final confirmed = await confirmDialog(
+      context,
+      title: 'Discard changes?',
+      message: 'Any unsaved edits on this form will be lost.',
+      confirmLabel: 'Discard',
+    );
+    if (confirmed && mounted) context.go('/quotations');
   }
 
   Widget _toolbar() {
@@ -487,7 +556,7 @@ class _QuotationBuilderScreenState
           IconButton(
             icon: const Icon(Icons.arrow_back, size: 20),
             tooltip: 'Back to quotations',
-            onPressed: () => context.go('/quotations'),
+            onPressed: _confirmBack,
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -531,7 +600,8 @@ class _QuotationBuilderScreenState
       context: context,
       builder: (dialogContext) => Dialog(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
+          constraints: dialogConstraints(dialogContext,
+              maxWidth: 560, maxHeight: 640),
           child: StatefulBuilder(
             builder: (context, setDialogState) => Consumer(
               builder: (context, ref, _) {
@@ -878,49 +948,62 @@ class _QuotationBuilderScreenState
                 ),
               ),
             )
-          else ...[
-            Container(
-              color: colors.surface,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  SizedBox(width: 26, child: Text('#', style: th)),
-                  const SizedBox(width: 40),
-                  Expanded(child: Text('Item', style: th)),
-                  Expanded(child: Text('Qty', style: th)),
-                  Expanded(child: Text('Unit Price', style: th)),
-                  Expanded(child: Text('Option', style: th)),
-                  Expanded(child: Text('Total', style: th)),
-                  Expanded(child: Text('Actions', style: th)),
-                ],
-              ),
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const minWidth = 760.0;
+                final table = Column(
+                  children: [
+                    Container(
+                      color: colors.surface,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      child: Row(
+                        children: [
+                          SizedBox(width: 26, child: Text('#', style: th)),
+                          const SizedBox(width: 40),
+                          Expanded(child: Text('Item', style: th)),
+                          Expanded(child: Text('Qty', style: th)),
+                          Expanded(child: Text('Unit Price', style: th)),
+                          Expanded(child: Text('Option', style: th)),
+                          Expanded(child: Text('Total', style: th)),
+                          Expanded(child: Text('Actions', style: th)),
+                        ],
+                      ),
+                    ),
+                    for (var i = 0; i < _items.length; i++) ...[
+                      if (i > 0) const Divider(height: 1),
+                      _ItemRow(
+                        key: ValueKey('item_$i'),
+                        index: i,
+                        item: _items[i],
+                        currency: currency,
+                        onChanged: () => setState(() {}),
+                        onRemove: () => setState(() => _items.removeAt(i)),
+                        onMoveUp: i == 0
+                            ? null
+                            : () => setState(() {
+                                  final item = _items.removeAt(i);
+                                  _items.insert(i - 1, item);
+                                }),
+                        onMoveDown: i == _items.length - 1
+                            ? null
+                            : () => setState(() {
+                                  final item = _items.removeAt(i);
+                                  _items.insert(i + 1, item);
+                                }),
+                        onEditDescription: () => _editDescription(i),
+                      ),
+                    ],
+                  ],
+                );
+                if (constraints.maxWidth >= minWidth) return table;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(width: minWidth, child: table),
+                );
+              },
             ),
-            for (var i = 0; i < _items.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              _ItemRow(
-                key: ValueKey('item_$i'),
-                index: i,
-                item: _items[i],
-                currency: currency,
-                onChanged: () => setState(() {}),
-                onRemove: () => setState(() => _items.removeAt(i)),
-                onMoveUp: i == 0
-                    ? null
-                    : () => setState(() {
-                          final item = _items.removeAt(i);
-                          _items.insert(i - 1, item);
-                        }),
-                onMoveDown: i == _items.length - 1
-                    ? null
-                    : () => setState(() {
-                          final item = _items.removeAt(i);
-                          _items.insert(i + 1, item);
-                        }),
-                onEditDescription: () => _editDescription(i),
-              ),
-            ],
-          ],
         ],
       ),
     );
@@ -936,7 +1019,8 @@ class _QuotationBuilderScreenState
       builder: (context) => AlertDialog(
         title: Text('Edit Item — ${item.itemName}'),
         content: SizedBox(
-          width: 520,
+          width: dialogConstraints(context, maxWidth: 520, maxHeight: 600)
+              .maxWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1113,56 +1197,64 @@ class _QuotationBuilderScreenState
 
   Widget _actionButtons() {
     final colors = AppColors.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: FilledButton.icon(
-            onPressed: _items.isEmpty ? null : _exportPdf,
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
-            label: const Text('Generate PDF'),
-          ),
+    final buttons = <Widget>[
+      FilledButton.icon(
+        onPressed: _items.isEmpty ? null : _exportPdf,
+        icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+        label: const Text('Generate PDF'),
+      ),
+      OutlinedButton.icon(
+        onPressed: _items.isEmpty ? null : _exportExcel,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.success,
+          side: BorderSide(color: colors.success.withValues(alpha: 0.45)),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _items.isEmpty ? null : _exportExcel,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: colors.success,
-              side: BorderSide(
-                  color: colors.success.withValues(alpha: 0.45)),
-            ),
-            icon: const Icon(Icons.table_view_outlined, size: 16),
-            label: const Text('Export Excel'),
-          ),
+        icon: const Icon(Icons.table_view_outlined, size: 16),
+        label: const Text('Export Excel'),
+      ),
+      OutlinedButton.icon(
+        onPressed: _saving ? null : () => _save(),
+        icon: _saving
+            ? SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: colors.primary))
+            : const Icon(Icons.save_outlined, size: 16),
+        label: const Text('Save Quotation'),
+      ),
+      OutlinedButton.icon(
+        onPressed: _clearForm,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.danger,
+          side: BorderSide(color: colors.danger.withValues(alpha: 0.45)),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _saving ? null : () => _save(),
-            icon: _saving
-                ? SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: colors.primary))
-                : const Icon(Icons.save_outlined, size: 16),
-            label: const Text('Save Quotation'),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _clearForm,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: colors.danger,
-              side: BorderSide(
-                  color: colors.danger.withValues(alpha: 0.45)),
-            ),
-            icon: const Icon(Icons.refresh, size: 16),
-            label: const Text('Clear Form'),
-          ),
-        ),
-      ],
+        icon: const Icon(Icons.refresh, size: 16),
+        label: const Text('Clear Form'),
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 700) {
+          final itemWidth = (constraints.maxWidth - 12) / 2;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final b in buttons) SizedBox(width: itemWidth, child: b),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            for (var i = 0; i < buttons.length; i++) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(child: buttons[i]),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -1203,6 +1295,18 @@ class _ItemRowState extends State<_ItemRow> {
     super.initState();
     _qty = TextEditingController(text: _fmt(widget.item.quantity));
     _price = TextEditingController(text: _fmt(widget.item.unitPrice));
+  }
+
+  @override
+  void didUpdateWidget(covariant _ItemRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Rows are keyed by list index, so removing/reordering an item reuses
+    // this State object for a different BuilderItem — resync the text
+    // fields or they'll keep showing the previous item's stale values.
+    if (!identical(oldWidget.item, widget.item)) {
+      _qty.text = _fmt(widget.item.quantity);
+      _price.text = _fmt(widget.item.unitPrice);
+    }
   }
 
   String _fmt(double v) =>
@@ -1319,7 +1423,9 @@ class _ItemRowState extends State<_ItemRow> {
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 4, vertical: 6)),
                       onChanged: (v) {
-                        widget.item.quantity = double.tryParse(v) ?? 0;
+                        final parsed = double.tryParse(v) ?? 0;
+                        widget.item.quantity =
+                            parsed.clamp(0, 999999).toDouble();
                         widget.onChanged();
                       },
                     ),
@@ -1345,7 +1451,8 @@ class _ItemRowState extends State<_ItemRow> {
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 6, vertical: 6)),
                   onChanged: (v) {
-                    widget.item.unitPrice = double.tryParse(v) ?? 0;
+                    final parsed = double.tryParse(v) ?? 0;
+                    widget.item.unitPrice = parsed < 0 ? 0 : parsed;
                     widget.onChanged();
                   },
                 ),

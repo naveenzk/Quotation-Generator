@@ -36,13 +36,14 @@ class QuotationsScreen extends ConsumerWidget {
       title: 'Quotations',
       subtitle: 'Create, manage and export quotations',
       body: TableCard(
-        toolbar: [
+        toolbarLeading: [
           SearchField(
             hint: 'Search quotations…',
             onChanged: (v) => ref.read(_searchProvider.notifier).state = v,
             width: 260,
           ),
-          const Spacer(),
+        ],
+        toolbarActions: [
           FilledButton.icon(
             onPressed: () => context.go('/quotations/new'),
             icon: const Icon(Icons.add, size: 18),
@@ -60,7 +61,8 @@ class QuotationsScreen extends ConsumerWidget {
             Expanded(child: Text('Action', style: th)),
           ],
         ),
-        footerText: 'Showing $count of $count entries',
+        footerText: '$count ${count == 1 ? 'entry' : 'entries'}',
+        minTableWidth: 860,
         body: quotations.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) =>
@@ -91,7 +93,7 @@ class QuotationsScreen extends ConsumerWidget {
   }
 }
 
-class _QuotationRow extends ConsumerWidget {
+class _QuotationRow extends ConsumerStatefulWidget {
   const _QuotationRow({
     required this.index,
     required this.summary,
@@ -103,8 +105,18 @@ class _QuotationRow extends ConsumerWidget {
   final String currency;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_QuotationRow> createState() => _QuotationRowState();
+}
+
+class _QuotationRowState extends ConsumerState<_QuotationRow> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final summary = widget.summary;
+    final currency = widget.currency;
+    final index = widget.index;
     final q = summary.quotation;
     return InkWell(
       onTap: () => context.go('/quotations/${q.id}'),
@@ -172,31 +184,31 @@ class _QuotationRow extends ConsumerWidget {
                     iconSize: 17,
                     tooltip: 'Open',
                     icon: Icon(Icons.edit_outlined, color: colors.primary),
-                    onPressed: () =>
-                        _handleAction(context, ref, 'open'),
+                    onPressed:
+                        _busy ? null : () => _handleAction(context, 'open'),
                   ),
                   IconButton(
                     iconSize: 17,
                     tooltip: 'Save PDF',
                     icon: Icon(Icons.picture_as_pdf_outlined,
                         color: colors.danger),
-                    onPressed: () =>
-                        _handleAction(context, ref, 'pdf'),
+                    onPressed:
+                        _busy ? null : () => _handleAction(context, 'pdf'),
                   ),
                   IconButton(
                     iconSize: 17,
                     tooltip: 'Export Excel',
                     icon: Icon(Icons.table_view_outlined,
                         color: colors.success),
-                    onPressed: () =>
-                        _handleAction(context, ref, 'excel'),
+                    onPressed:
+                        _busy ? null : () => _handleAction(context, 'excel'),
                   ),
                   IconButton(
                     iconSize: 17,
                     tooltip: 'Delete',
                     icon: Icon(Icons.delete_outline, color: colors.danger),
-                    onPressed: () =>
-                        _handleAction(context, ref, 'delete'),
+                    onPressed:
+                        _busy ? null : () => _handleAction(context, 'delete'),
                   ),
                 ],
               ),
@@ -207,15 +219,24 @@ class _QuotationRow extends ConsumerWidget {
     );
   }
 
-  Future<void> _handleAction(
-      BuildContext context, WidgetRef ref, String action) async {
-    final repo = ref.read(quotationRepositoryProvider);
-    final q = summary.quotation;
-
+  Future<void> _handleAction(BuildContext context, String action) async {
+    final summary = widget.summary;
     if (action == 'open') {
-      context.go('/quotations/${q.id}');
+      context.go('/quotations/${summary.quotation.id}');
       return;
     }
+    setState(() => _busy = true);
+    try {
+      await _runAction(context, action);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _runAction(BuildContext context, String action) async {
+    final repo = ref.read(quotationRepositoryProvider);
+    final q = widget.summary.quotation;
+
     if (action == 'pdf') {
       final details = await repo.getDetails(q.id);
       if (details == null || !context.mounted) return;

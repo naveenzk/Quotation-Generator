@@ -36,8 +36,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':id',
                 builder: (context, state) {
+                  // A malformed id (bad deep link, stale bookmark) must not
+                  // be treated the same as "no id" — that would silently
+                  // open a blank new quotation instead of a not-found error.
+                  // -1 can never match a real row, so it falls through to
+                  // QuotationBuilderScreen's existing "Quotation not found"
+                  // handling in _load().
                   final id =
-                      int.tryParse(state.pathParameters['id'] ?? '');
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
                   return QuotationBuilderScreen(quotationId: id);
                 },
               ),

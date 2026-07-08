@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -6,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/responsive.dart';
 import '../../shared/widgets/common.dart';
 import '../products/product_editor.dart';
 
@@ -69,10 +72,14 @@ final _resultsProvider = FutureProvider<List<SearchHit>>((ref) async {
 void showGlobalSearch(BuildContext context) {
   showDialog<void>(
     context: context,
-    builder: (context) => const Dialog(
+    builder: (context) => Dialog(
       alignment: Alignment.topCenter,
-      insetPadding: EdgeInsets.only(top: 80),
-      child: SizedBox(width: 560, child: _GlobalSearchPanel()),
+      insetPadding: const EdgeInsets.only(top: 80),
+      child: SizedBox(
+        width: dialogConstraints(context, maxWidth: 560, maxHeight: 480)
+            .maxWidth,
+        child: const _GlobalSearchPanel(),
+      ),
     ),
   );
 }
@@ -86,6 +93,8 @@ class _GlobalSearchPanel extends ConsumerStatefulWidget {
 }
 
 class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
+  Timer? _debounce;
+
   @override
   void initState() {
     super.initState();
@@ -96,12 +105,26 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
   }
 
   @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      ref.read(_queryProvider.notifier).state = value;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final results = ref.watch(_resultsProvider);
     final query = ref.watch(_queryProvider);
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 480),
+      constraints: BoxConstraints(
+          maxHeight: (context.screenHeight - 160).clamp(200, 480)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -109,8 +132,7 @@ class _GlobalSearchPanelState extends ConsumerState<_GlobalSearchPanel> {
             padding: const EdgeInsets.all(10),
             child: TextField(
               autofocus: true,
-              onChanged: (v) =>
-                  ref.read(_queryProvider.notifier).state = v,
+              onChanged: _onQueryChanged,
               style: const TextStyle(fontSize: 13),
               decoration: const InputDecoration(
                 hintText: 'Search products, quotations…',

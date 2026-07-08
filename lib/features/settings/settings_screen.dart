@@ -105,6 +105,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final path = result?.files.firstOrNull?.path;
     if (path == null) return;
     final stored = await ref.read(imageServiceProvider).importImage(path);
+    if (!mounted) return;
     setState(() => _logoPath = stored);
   }
 
@@ -163,53 +164,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: ListView(
           children: [
             _section('Company Information', [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    children: [
-                      StoredImage(
-                        path: _logoPath,
-                        width: 130,
-                        height: 48,
-                        fit: BoxFit.contain,
-                        borderRadius: BorderRadius.circular(8),
-                        fallbackIcon: Icons.business_outlined,
-                      ),
-                      const SizedBox(height: 6),
-                      OutlinedButton(
-                        onPressed: _pickLogo,
-                        child: const Text('Change Logo'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _row([
-                          _field(_companyName, 'Company Name *',
-                              validator: (v) => Validators.required(
-                                  v, 'Company name')),
-                          _field(_phone, 'Phone',
-                              validator: Validators.phone),
-                        ]),
-                        const SizedBox(height: 10),
-                        _row([
-                          _field(_email, 'Email',
-                              validator: Validators.email),
-                          _field(_website, 'Website'),
-                        ]),
-                        const SizedBox(height: 10),
-                        _row([
-                          _field(_ntn, 'NTN'),
-                          _field(_strn, 'STRN'),
-                        ]),
-                      ],
+              LayoutBuilder(builder: (context, constraints) {
+                final logo = Column(
+                  children: [
+                    StoredImage(
+                      path: _logoPath,
+                      width: 130,
+                      height: 48,
+                      fit: BoxFit.contain,
+                      borderRadius: BorderRadius.circular(8),
+                      fallbackIcon: Icons.business_outlined,
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(height: 6),
+                    OutlinedButton(
+                      onPressed: _pickLogo,
+                      child: const Text('Change Logo'),
+                    ),
+                  ],
+                );
+                final fields = Column(
+                  children: [
+                    _row([
+                      _field(_companyName, 'Company Name *',
+                          validator: (v) =>
+                              Validators.required(v, 'Company name')),
+                      _field(_phone, 'Phone', validator: Validators.phone),
+                    ]),
+                    const SizedBox(height: 10),
+                    _row([
+                      _field(_email, 'Email', validator: Validators.email),
+                      _field(_website, 'Website'),
+                    ]),
+                    const SizedBox(height: 10),
+                    _row([
+                      _field(_ntn, 'NTN'),
+                      _field(_strn, 'STRN'),
+                    ]),
+                  ],
+                );
+                if (constraints.maxWidth < 600) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [logo, const SizedBox(height: 12), fields],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    logo,
+                    const SizedBox(width: 16),
+                    Expanded(child: fields),
+                  ],
+                );
+              }),
             ]),
             _section('Offices (shown on PDF footer)', [
               _row([
@@ -274,15 +281,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _row(List<Widget> children) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(child: children[i]),
+  /// Lays [children] out side by side, collapsing to fewer columns (and
+  /// eventually one per line) as the window narrows so fields never get
+  /// squeezed unreadably thin.
+  Widget _row(List<Widget> children) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cols = constraints.maxWidth < 520
+            ? 1
+            : constraints.maxWidth < 820
+                ? 2
+                : children.length;
+        if (cols >= children.length) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: children[i]),
+              ],
+            ],
+          );
+        }
+        final itemWidth = (constraints.maxWidth - (cols - 1) * 10) / cols;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final c in children) SizedBox(width: itemWidth, child: c),
           ],
-        ],
-      );
+        );
+      },
+    );
+  }
 
   Widget _field(TextEditingController ctrl, String label,
       {int maxLines = 1, String? Function(String?)? validator}) {
@@ -365,14 +396,9 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
               label: const Text('Restore Backup'),
             ),
             OutlinedButton.icon(
-              onPressed: _busy ? null : () => _run(_exportDb),
-              icon: const Icon(Icons.file_download_outlined, size: 18),
-              label: const Text('Export Database'),
-            ),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : () => _run(_importDb),
-              icon: const Icon(Icons.file_upload_outlined, size: 18),
-              label: const Text('Import Database'),
+              onPressed: _busy ? null : () => _run(_mergeBackup),
+              icon: const Icon(Icons.merge_outlined, size: 18),
+              label: const Text('Merge Backup'),
             ),
             if (_busy)
               const Padding(
@@ -386,8 +412,12 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
         ),
         const SizedBox(height: 8),
         Text(
-          'A backup contains the database and all product images. '
-          'After restoring or importing, restart the application.',
+          'A backup contains everything — the database and all product '
+          'images. "Restore" replaces this computer\'s data with the '
+          'backup (restart required). "Merge" adds a backup\'s catalog '
+          'and quotations into what\'s already here, without deleting or '
+          'overwriting anything — use this to give someone your data '
+          'while keeping theirs.',
           style: TextStyle(
               fontSize: 12, color: AppColors.of(context).textSecondary),
         ),
@@ -435,43 +465,28 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
     );
   }
 
-  Future<void> _exportDb() async {
-    final path = await FilePicker.platform.saveFile(
-      dialogTitle: 'Export database',
-      fileName: 'quotation_generator_export.sqlite',
-    );
-    if (path == null || !mounted) return;
-    final result =
-        await ref.read(backupServiceProvider).exportDatabase(path);
-    if (!mounted) return;
-    result.when(
-      success: (out) => showSuccess(context, 'Database exported to $out'),
-      failure: (msg, [_]) => showError(context, msg),
-    );
-  }
-
-  Future<void> _importDb() async {
-    final result = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Select database file',
-      type: FileType.custom,
-      allowedExtensions: ['sqlite', 'db'],
-    );
-    final path = result?.files.firstOrNull?.path;
-    if (path == null || !mounted) return;
+  Future<void> _mergeBackup() async {
+    final dir = await FilePicker.platform
+        .getDirectoryPath(dialogTitle: 'Select backup folder to merge in');
+    if (dir == null || !mounted) return;
     final confirmed = await confirmDialog(
       context,
-      title: 'Import database?',
+      title: 'Merge backup?',
       message:
-          'Current data will be replaced by the imported database. The app '
-          'will need to be restarted. Continue?',
-      confirmLabel: 'Import',
+          'Categories, products and quotations from the selected backup '
+          'will be added here. Nothing already on this computer will be '
+          'deleted or overwritten. Continue?',
+      confirmLabel: 'Merge',
     );
     if (!confirmed || !mounted) return;
-    final res =
-        await ref.read(backupServiceProvider).importDatabase(path);
+    final result = await ref.read(backupServiceProvider).mergeBackup(dir);
     if (!mounted) return;
-    res.when(
-      success: (_) => _showRestartDialog(),
+    result.when(
+      success: (summary) => showSuccess(
+          context,
+          'Merged: ${summary.categories} new categories, '
+          '${summary.products} new products, '
+          '${summary.quotations} quotations added.'),
       failure: (msg, [_]) => showError(context, msg),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/responsive.dart';
 import '../../core/utils/validators.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/product_repository.dart';
@@ -22,7 +23,8 @@ Future<void> showProductEditor(BuildContext context, WidgetRef ref,
     barrierDismissible: false,
     builder: (context) => Dialog(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 680, maxHeight: 640),
+        constraints:
+            dialogConstraints(context, maxWidth: 680, maxHeight: 640),
         child: _ProductEditor(existing: details),
       ),
     ),

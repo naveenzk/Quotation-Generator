@@ -137,8 +137,14 @@ class ExcelExportService {
           range.setText(display);
           range.cellStyle = blueLink;
           if (url.isNotEmpty) {
-            final target =
-                url.contains('@') ? 'mailto:$url' : url;
+            final String target;
+            if (url.contains('@')) {
+              target = 'mailto:$url';
+            } else if (RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(url)) {
+              target = url;
+            } else {
+              target = 'https://$url';
+            }
             sheet.hyperlinks
                 .add(range, xlsio.HyperlinkType.url, target, display);
           }
@@ -419,9 +425,14 @@ class ExcelExportService {
   /// flow onto as many pages tall as it needs.
   Uint8List _forceFitWidthOnly(List<int> xlsxBytes) {
     final archive = ZipDecoder().decodeBytes(xlsxBytes);
-    final sheetFile = archive.files.firstWhere(
-      (f) => f.name == 'xl/worksheets/sheet1.xml',
-    );
+    ArchiveFile? sheetFile;
+    for (final f in archive.files) {
+      if (f.name == 'xl/worksheets/sheet1.xml') {
+        sheetFile = f;
+        break;
+      }
+    }
+    if (sheetFile == null) return Uint8List.fromList(xlsxBytes);
     var xml = utf8.decode(sheetFile.content as List<int>);
 
     const pageSetupTag =

@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/responsive.dart';
 
 /// Standard page scaffold with title, actions and padded body.
 class PageScaffold extends StatelessWidget {
@@ -22,16 +24,19 @@ class PageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final compact = context.isCompactWidth;
+    final hPad = compact ? 16.0 : 28.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(28, 22, 28, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
+          padding: EdgeInsets.fromLTRB(hPad, 22, hPad, 16),
+          child: MaxWidthBox(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final titleBlock = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(title,
                         style: const TextStyle(
@@ -47,16 +52,34 @@ class PageScaffold extends StatelessWidget {
                                 color: colors.textSecondary)),
                       ),
                   ],
-                ),
-              ),
-              ...actions,
-            ],
+                );
+                final actionsRow = actions.isEmpty
+                    ? null
+                    : Wrap(spacing: 8, runSpacing: 8, children: actions);
+                if (constraints.maxWidth < 480 && actionsRow != null) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleBlock,
+                      const SizedBox(height: 10),
+                      actionsRow,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: titleBlock),
+                    if (actionsRow != null) actionsRow,
+                  ],
+                );
+              },
+            ),
           ),
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
-            child: body,
+            padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 24),
+            child: MaxWidthBox(child: body),
           ),
         ),
       ],
@@ -65,30 +88,50 @@ class PageScaffold extends StatelessWidget {
 }
 
 /// Debounced search field used on list screens.
-class SearchField extends StatelessWidget {
+class SearchField extends StatefulWidget {
   const SearchField({
     super.key,
     required this.hint,
     required this.onChanged,
     this.controller,
     this.width = 260,
+    this.debounce = const Duration(milliseconds: 300),
   });
 
   final String hint;
   final ValueChanged<String> onChanged;
   final TextEditingController? controller;
   final double width;
+  final Duration debounce;
+
+  @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    _timer?.cancel();
+    _timer = Timer(widget.debounce, () => widget.onChanged(value));
+  }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width,
+      width: widget.width,
       child: TextField(
-        controller: controller,
-        onChanged: onChanged,
+        controller: widget.controller,
+        onChanged: _onChanged,
         style: const TextStyle(fontSize: 13),
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: widget.hint,
           prefixIcon: const Icon(Icons.search, size: 17),
           isDense: true,
         ),
@@ -206,20 +249,29 @@ class EmptyState extends StatelessWidget {
 class TableCard extends StatelessWidget {
   const TableCard({
     super.key,
-    this.toolbar = const [],
+    this.toolbarLeading = const [],
+    this.toolbarActions = const [],
     this.header,
     required this.body,
     this.footerText,
+    this.minTableWidth = 720,
   });
 
-  /// Widgets laid out in a row above the table header.
-  final List<Widget> toolbar;
+  /// Search/filter widgets on the left side of the toolbar.
+  final List<Widget> toolbarLeading;
+
+  /// Action buttons on the right side of the toolbar (e.g. "Add").
+  final List<Widget> toolbarActions;
 
   /// Column-header row content (rendered on the surface-tinted strip).
   final Widget? header;
 
   final Widget body;
   final String? footerText;
+
+  /// Minimum width the header+row columns need to stay readable. Below
+  /// this, the table scrolls horizontally instead of squeezing columns.
+  final double minTableWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -229,19 +281,77 @@ class TableCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (toolbar.isNotEmpty)
+          if (toolbarLeading.isNotEmpty || toolbarActions.isNotEmpty)
             Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(children: toolbar),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final leading = Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: toolbarLeading,
+                  );
+                  final actions = Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: toolbarActions,
+                  );
+                  if (constraints.maxWidth < 620) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (toolbarLeading.isNotEmpty) leading,
+                        if (toolbarLeading.isNotEmpty &&
+                            toolbarActions.isNotEmpty)
+                          const SizedBox(height: 8),
+                        if (toolbarActions.isNotEmpty)
+                          Align(
+                              alignment: Alignment.centerRight,
+                              child: actions),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: leading),
+                      actions,
+                    ],
+                  );
+                },
+              ),
             ),
-          if (header != null)
-            Container(
-              color: colors.surface,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: header,
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final headerBar = header == null
+                    ? null
+                    : Container(
+                        color: colors.surface,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 10),
+                        child: header,
+                      );
+                final table = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (headerBar != null) headerBar,
+                    Expanded(child: body),
+                  ],
+                );
+                if (constraints.maxWidth >= minTableWidth) return table;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: minTableWidth,
+                    height: constraints.maxHeight,
+                    child: table,
+                  ),
+                );
+              },
             ),
-          Expanded(child: body),
+          ),
           if (footerText != null)
             Container(
               padding:

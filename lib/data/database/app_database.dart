@@ -63,6 +63,11 @@ class AppDatabase extends _$AppDatabase {
             await m.alterTable(TableMigration(products));
             await m.alterTable(TableMigration(quotationItems));
           }
+          // alterTable(TableMigration(...)) above drops and recreates
+          // tables, which drops SQLite indexes along with them. Recreate
+          // them unconditionally (CREATE INDEX IF NOT EXISTS is idempotent)
+          // so upgrading installs don't silently lose query indexes.
+          await _createIndexes();
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

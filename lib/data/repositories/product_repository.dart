@@ -117,11 +117,13 @@ class ProductRepository {
     List<String> imageSourcePaths,
   ) =>
       guard(() async {
-        if (await codeExists(data.productCode.value)) {
-          throw Exception(
-              'Product code "${data.productCode.value}" already exists');
-        }
         return _db.transaction(() async {
+          // Checked inside the transaction so two concurrent creates can't
+          // both pass the check before either one inserts.
+          if (await codeExists(data.productCode.value)) {
+            throw Exception(
+                'Product code "${data.productCode.value}" already exists');
+          }
           final product = await _db.into(_db.products).insertReturning(data);
           await _addImages(product.id, imageSourcePaths, 0);
           return product;
@@ -135,12 +137,19 @@ class ProductRepository {
     List<int> removedImageIds = const [],
   }) =>
       guard(() async {
-        if (data.productCode.present &&
-            await codeExists(data.productCode.value, excludeId: id)) {
-          throw Exception(
-              'Product code "${data.productCode.value}" already exists');
-        }
+        // Files are only deleted from disk after the transaction commits —
+        // deleting them mid-transaction would leave orphaned/dangling image
+        // references if a later statement in the same transaction throws
+        // and the DB rows get rolled back while the file is already gone.
+        final pathsToDelete = <String>[];
         await _db.transaction(() async {
+          // Checked inside the transaction so a concurrent update can't
+          // slip the same code past this check before either one commits.
+          if (data.productCode.present &&
+              await codeExists(data.productCode.value, excludeId: id)) {
+            throw Exception(
+                'Product code "${data.productCode.value}" already exists');
+          }
           await (_db.update(_db.products)..where((p) => p.id.equals(id)))
               .write(data.copyWith(modifiedAt: Value(DateTime.now())));
           for (final imgId in removedImageIds) {
@@ -148,7 +157,7 @@ class ProductRepository {
                   ..where((i) => i.id.equals(imgId)))
                 .getSingleOrNull();
             if (img != null) {
-              await _images.deleteImage(img.path);
+              pathsToDelete.add(img.path);
               await (_db.delete(_db.productImages)
                     ..where((i) => i.id.equals(imgId)))
                   .go();
@@ -159,6 +168,9 @@ class ProductRepository {
               .get();
           await _addImages(id, newImagePaths, existing.length);
         });
+        for (final path in pathsToDelete) {
+          await _images.deleteImage(path);
+        }
       });
 
   Future<void> _addImages(
