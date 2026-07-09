@@ -415,26 +415,36 @@ class PdfService {
                           width: 98,
                           height: 124,
                           child: pw.ClipRect(
-                            child: pw.Transform(
-                              transform: Matrix4.identity()
-                                ..translateByDouble(
-                                  item.imageOffsetX ?? 0,
-                                  // PDF space has Y increasing upward, but
-                                  // the editor's offsetY follows Flutter's
-                                  // screen convention (Y down) — flip sign
-                                  // so "drag down" pans down in both.
-                                  -(item.imageOffsetY ?? 0),
-                                  0,
-                                  1,
-                                )
-                                ..scaleByDouble(
-                                  item.imageScaleX ?? 1,
-                                  item.imageScaleY ?? 1,
-                                  1,
-                                  1,
-                                ),
-                              alignment: pw.Alignment.center,
-                              child: pw.Image(image, fit: pw.BoxFit.contain),
+                            // Image's own layout box shrinks to its
+                            // contain-fit content size (not the full 98x124
+                            // slot) — without this Align forcing ClipRect's
+                            // box back to the full slot, zooming/panning
+                            // clips against the wrong (smaller) rectangle,
+                            // cutting the photo's top and bottom.
+                            child: pw.Align(
+                              alignment: pw.Alignment.topCenter,
+                              child: pw.Transform(
+                                transform: Matrix4.identity()
+                                  ..translateByDouble(
+                                    item.imageOffsetX ?? 0,
+                                    // PDF space has Y increasing upward, but
+                                    // the editor's offsetY follows Flutter's
+                                    // screen convention (Y down) — flip sign
+                                    // so "drag down" pans down in both.
+                                    -(item.imageOffsetY ?? 0),
+                                    0,
+                                    1,
+                                  )
+                                  ..scaleByDouble(
+                                    item.imageScaleX ?? 1,
+                                    item.imageScaleY ?? 1,
+                                    1,
+                                    1,
+                                  ),
+                                alignment: pw.Alignment.center,
+                                child:
+                                    pw.Image(image, fit: pw.BoxFit.contain),
+                              ),
                             ),
                           ),
                         ),

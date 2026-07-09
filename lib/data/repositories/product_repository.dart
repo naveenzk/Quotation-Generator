@@ -20,6 +20,18 @@ class ProductDetails {
   String? get primaryImage => primaryImageRow?.path;
 }
 
+/// PDF photo-box framing for one product image (pan/zoom/stretch). Null
+/// fields mean "default framing" — contain-fit, centered, matching the
+/// original look before the framing editor existed.
+class ImageTransform {
+  const ImageTransform({this.offsetX, this.offsetY, this.scaleX, this.scaleY});
+
+  final double? offsetX;
+  final double? offsetY;
+  final double? scaleX;
+  final double? scaleY;
+}
+
 enum ProductSort { nameAsc, nameDesc, priceAsc, priceDesc, newest, code }
 
 class ProductRepository {
@@ -112,11 +124,14 @@ class ProductRepository {
   }
 
   /// Creates a product with images. [imageSourcePaths] are copied into the
-  /// app's image directory.
+  /// app's image directory. [imageTransforms] optionally maps a source path
+  /// (as passed in [imageSourcePaths]) to the framing set for it in the
+  /// editor before the image had a database row to attach to.
   Future<Result<Product>> create(
     ProductsCompanion data,
-    List<String> imageSourcePaths,
-  ) =>
+    List<String> imageSourcePaths, {
+    Map<String, ImageTransform>? imageTransforms,
+  }) =>
       guard(() async {
         return _db.transaction(() async {
           // Checked inside the transaction so two concurrent creates can't
@@ -126,7 +141,8 @@ class ProductRepository {
                 'Product code "${data.productCode.value}" already exists');
           }
           final product = await _db.into(_db.products).insertReturning(data);
-          await _addImages(product.id, imageSourcePaths, 0);
+          await _addImages(product.id, imageSourcePaths, 0,
+              transforms: imageTransforms);
           return product;
         });
       });
@@ -136,6 +152,7 @@ class ProductRepository {
     ProductsCompanion data, {
     List<String> newImagePaths = const [],
     List<int> removedImageIds = const [],
+    Map<String, ImageTransform>? newImageTransforms,
   }) =>
       guard(() async {
         // Files are only deleted from disk after the transaction commits —
@@ -167,7 +184,8 @@ class ProductRepository {
           final existing = await (_db.select(_db.productImages)
                 ..where((i) => i.productId.equals(id)))
               .get();
-          await _addImages(id, newImagePaths, existing.length);
+          await _addImages(id, newImagePaths, existing.length,
+              transforms: newImageTransforms);
         });
         for (final path in pathsToDelete) {
           await _images.deleteImage(path);
@@ -176,6 +194,12 @@ class ProductRepository {
 
   /// Sets the PDF photo-box framing (pan/zoom/stretch) for one product
   /// image. Pass null to reset a value back to the default framing.
+  ///
+  /// Unlike price/description, framing is purely cosmetic — quotation items
+  /// don't need it frozen at add-time for historical accuracy, so this also
+  /// syncs the same framing onto any existing QuotationItems rows that
+  /// reference this image, rather than leaving already-created quotations
+  /// stuck with whatever framing was set (or unset) when the item was added.
   Future<void> setImageTransform(
     int imageId, {
     double? offsetX,
@@ -183,24 +207,52 @@ class ProductRepository {
     double? scaleX,
     double? scaleY,
   }) async {
-    await (_db.update(_db.productImages)..where((i) => i.id.equals(imageId)))
-        .write(ProductImagesCompanion(
-      offsetX: Value(offsetX),
-      offsetY: Value(offsetY),
-      scaleX: Value(scaleX),
-      scaleY: Value(scaleY),
-    ));
+    final img = await (_db.select(_db.productImages)
+          ..where((i) => i.id.equals(imageId)))
+        .getSingleOrNull();
+    if (img == null) return;
+    final offsetXValue = Value(offsetX);
+    final offsetYValue = Value(offsetY);
+    final scaleXValue = Value(scaleX);
+    final scaleYValue = Value(scaleY);
+    await _db.transaction(() async {
+      await (_db.update(_db.productImages)
+            ..where((i) => i.id.equals(imageId)))
+          .write(ProductImagesCompanion(
+        offsetX: offsetXValue,
+        offsetY: offsetYValue,
+        scaleX: scaleXValue,
+        scaleY: scaleYValue,
+      ));
+      await (_db.update(_db.quotationItems)
+            ..where((i) => i.imagePath.equals(img.path)))
+          .write(QuotationItemsCompanion(
+        imageOffsetX: offsetXValue,
+        imageOffsetY: offsetYValue,
+        imageScaleX: scaleXValue,
+        imageScaleY: scaleYValue,
+      ));
+    });
   }
 
   Future<void> _addImages(
-      int productId, List<String> sourcePaths, int startOrder) async {
+    int productId,
+    List<String> sourcePaths,
+    int startOrder, {
+    Map<String, ImageTransform>? transforms,
+  }) async {
     var order = startOrder;
     for (final src in sourcePaths) {
       final stored = await _images.importImage(src);
+      final t = transforms?[src];
       await _db.into(_db.productImages).insert(ProductImagesCompanion.insert(
             productId: productId,
             path: stored,
             sortOrder: Value(order++),
+            offsetX: Value(t?.offsetX),
+            offsetY: Value(t?.offsetY),
+            scaleX: Value(t?.scaleX),
+            scaleY: Value(t?.scaleY),
           ));
     }
   }

@@ -64,9 +64,10 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
   /// Newly picked (not yet imported) image paths.
   final List<String> _newImagePaths = [];
 
-  /// Pending photo-box framing edits for existing images, keyed by image
-  /// id — applied on save, same deferred pattern as [_removedImageIds].
-  final Map<int, ImageTransform> _imageTransforms = {};
+  /// Framing set for a newly picked image (keyed by its source path) —
+  /// held in memory since the image has no database row to attach it to
+  /// until the product itself is saved.
+  final Map<String, ImageTransform> _newImageTransforms = {};
 
   Product? get _product => widget.existing?.product;
 
@@ -135,25 +136,15 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
 
     final repo = ref.read(productRepositoryProvider);
     final result = _product == null
-        ? await repo.create(data, _newImagePaths)
+        ? await repo.create(data, _newImagePaths,
+            imageTransforms: _newImageTransforms)
         : await repo.update(
             _product!.id,
             data,
             newImagePaths: _newImagePaths,
             removedImageIds: _removedImageIds,
+            newImageTransforms: _newImageTransforms,
           );
-
-    if (result.isSuccess && _imageTransforms.isNotEmpty) {
-      for (final entry in _imageTransforms.entries) {
-        await repo.setImageTransform(
-          entry.key,
-          offsetX: entry.value.offsetX,
-          offsetY: entry.value.offsetY,
-          scaleX: entry.value.scaleX,
-          scaleY: entry.value.scaleY,
-        );
-      }
-    }
 
     if (!mounted) return;
     setState(() => _saving = false);
@@ -168,13 +159,12 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
   }
 
   Future<void> _editTransform(ProductImage img) async {
-    final current = _imageTransforms[img.id] ??
-        ImageTransform(
-          offsetX: img.offsetX,
-          offsetY: img.offsetY,
-          scaleX: img.scaleX,
-          scaleY: img.scaleY,
-        );
+    final current = ImageTransform(
+      offsetX: img.offsetX,
+      offsetY: img.offsetY,
+      scaleX: img.scaleX,
+      scaleY: img.scaleY,
+    );
     final categories = ref.read(_editorCategoriesProvider).value ?? const [];
     final matches = categories.where((c) => c.id == _categoryId);
     final categoryName = matches.isEmpty ? '' : matches.first.name;
@@ -189,8 +179,54 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
       dimensions: _dimensions.text.trim(),
       unitPrice: double.tryParse(_sellingPrice.text.trim()) ?? 0,
     );
+    if (result == null || !mounted) return;
+
+    // Commits directly — the image is already a saved row, and framing is
+    // cosmetic (unlike the rest of this form's price/description fields),
+    // so it shouldn't need the outer Save button too. Waiting for that was
+    // an easy step to miss, since the split-screen preview already looks
+    // finished right after Apply.
+    await ref.read(productRepositoryProvider).setImageTransform(
+          img.id,
+          offsetX: result.offsetX,
+          offsetY: result.offsetY,
+          scaleX: result.scaleX,
+          scaleY: result.scaleY,
+        );
+    if (!mounted) return;
+    setState(() {
+      final i = _existingImages.indexWhere((e) => e.id == img.id);
+      if (i != -1) {
+        _existingImages[i] = _existingImages[i].copyWith(
+          offsetX: Value(result.offsetX),
+          offsetY: Value(result.offsetY),
+          scaleX: Value(result.scaleX),
+          scaleY: Value(result.scaleY),
+        );
+      }
+    });
+    showSuccess(context, 'Photo framing saved');
+  }
+
+  Future<void> _editNewTransform(String path) async {
+    final categories = ref.read(_editorCategoriesProvider).value ?? const [];
+    final matches = categories.where((c) => c.id == _categoryId);
+    final categoryName = matches.isEmpty ? '' : matches.first.name;
+    final result = await showImageTransformEditor(
+      context,
+      imagePath: path,
+      initial: _newImageTransforms[path] ?? const ImageTransform(),
+      itemCode: _code.text.trim(),
+      categoryName: categoryName,
+      description: _description.text.trim(),
+      warranty: _warranty.text.trim(),
+      dimensions: _dimensions.text.trim(),
+      unitPrice: double.tryParse(_sellingPrice.text.trim()) ?? 0,
+    );
+    // Not saved to the database yet — held until the product itself is
+    // saved, since this image doesn't have a row to attach it to.
     if (result != null && mounted) {
-      setState(() => _imageTransforms[img.id] = result);
+      setState(() => _newImageTransforms[path] = result);
     }
   }
 
@@ -370,7 +406,6 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
             onRemove: () => setState(() {
               _existingImages.remove(img);
               _removedImageIds.add(img.id);
-              _imageTransforms.remove(img.id);
             }),
             onEdit: () => _editTransform(img),
           ),
@@ -381,8 +416,11 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
                 width: 76,
                 height: 76,
                 borderRadius: BorderRadius.circular(8)),
-            onRemove: () =>
-                setState(() => _newImagePaths.remove(path)),
+            onRemove: () => setState(() {
+              _newImagePaths.remove(path);
+              _newImageTransforms.remove(path);
+            }),
+            onEdit: () => _editNewTransform(path),
           ),
         InkWell(
           onTap: _pickImages,
