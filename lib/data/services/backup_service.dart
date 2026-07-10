@@ -124,7 +124,7 @@ class BackupService {
             File(p.join(backupDirPath, 'quotation_generator.sqlite'));
         if (!await backupDb.exists()) {
           throw Exception(
-              'Selected folder is not a valid Quotation Generator backup '
+              'Selected folder is not a valid WI Quotations backup '
               '(quotation_generator.sqlite not found)');
         }
 
@@ -185,7 +185,7 @@ class BackupService {
             File(p.join(backupDirPath, 'quotation_generator.sqlite'));
         if (!await backupDbFile.exists()) {
           throw Exception(
-              'Selected folder is not a valid Quotation Generator backup '
+              'Selected folder is not a valid WI Quotations backup '
               '(quotation_generator.sqlite not found)');
         }
         final backupImagesDir = Directory(p.join(backupDirPath, 'images'));

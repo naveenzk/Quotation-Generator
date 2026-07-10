@@ -2,7 +2,7 @@
 ; Build the Flutter release first:  flutter build windows --release
 ; Then compile this script with ISCC.exe (Inno Setup Compiler)
 
-#define MyAppName "Quotation Generator"
+#define MyAppName "WI Quotations"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "Workplace Inspirations"
 #define MyAppExeName "QuotationGenerator.exe"

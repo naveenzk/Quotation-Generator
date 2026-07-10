@@ -499,7 +499,7 @@ class _BackupSectionState extends ConsumerState<_BackupSection> {
         title: Text('Restart required'),
         content: Text(
             'Data was restored successfully. Please close and reopen '
-            'Quotation Generator to load the restored data.'),
+            'WI Quotations to load the restored data.'),
       ),
     );
   }

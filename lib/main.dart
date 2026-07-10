@@ -19,7 +19,7 @@ class QuotationGeneratorApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'Quotation Generator',
+      title: 'WI Quotations',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
