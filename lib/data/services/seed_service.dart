@@ -126,6 +126,10 @@ class SeedService {
                 .insert(ProductImagesCompanion.insert(
                   productId: product.id,
                   path: stored,
+                  offsetX: Value((item['imageOffsetX'] as num?)?.toDouble()),
+                  offsetY: Value((item['imageOffsetY'] as num?)?.toDouble()),
+                  scaleX: Value((item['imageScaleX'] as num?)?.toDouble()),
+                  scaleY: Value((item['imageScaleY'] as num?)?.toDouble()),
                 ));
           } catch (_) {
             // Missing asset image — product simply has no photo.

@@ -29,9 +29,19 @@ abstract final class Formatters {
     required String warranty,
     required String dimensions,
   }) {
+    // The warranty field only needs "5 Years" typed in — this prefixes it so
+    // the printed line always reads "Warranty 5 Years" (and still gets
+    // picked up by the "starts with warranty" red styling in the PDF/Excel
+    // output), without double-prefixing if someone still types it in full.
+    final warrantyLine = warranty.isEmpty
+        ? ''
+        : warranty.toLowerCase().startsWith('warranty')
+            ? warranty
+            : 'Warranty $warranty';
     final parts = [
       description,
-      if (warranty.isNotEmpty && !description.contains(warranty)) warranty,
+      if (warrantyLine.isNotEmpty && !description.contains(warrantyLine))
+        warrantyLine,
       if (dimensions.isNotEmpty && !description.contains(dimensions))
         'Size: $dimensions',
     ].where((s) => s.trim().isNotEmpty);

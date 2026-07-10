@@ -102,16 +102,22 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
     super.dispose();
   }
 
-  Future<void> _pickImages() async {
+  /// A product only ever shows one photo on the quotation (PDF/Excel use
+  /// the first image), so the editor only keeps one — picking a new photo
+  /// replaces whatever image (stored or newly picked) was there before.
+  Future<void> _pickImage() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.image,
-      allowMultiple: true,
-      dialogTitle: 'Select product images',
+      dialogTitle: 'Select product image',
     );
-    if (result == null || !mounted) return;
+    final path = result?.files.firstOrNull?.path;
+    if (path == null || !mounted) return;
     setState(() {
-      _newImagePaths.addAll(
-          result.files.where((f) => f.path != null).map((f) => f.path!));
+      _removedImageIds.addAll(_existingImages.map((i) => i.id));
+      _existingImages.clear();
+      _newImagePaths.clear();
+      _newImageTransforms.clear();
+      _newImagePaths.add(path);
     });
   }
 
@@ -321,8 +327,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
                       labelText: 'Video Link',
                       hintText: 'https://…',
                       helperText: 'Shown on the quotation as a clickable '
-                          '"Video Link: Click Here", right under the '
-                          'description',
+                          '"Video Link: Click Here"',
                     ),
                     keyboardType: TextInputType.url,
                     validator: (v) => Validators.url(v),
@@ -339,7 +344,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
                       controller: _warranty,
                       decoration: const InputDecoration(
                           labelText: 'Warranty',
-                          hintText: 'e.g. Warranty 5 Years'),
+                          hintText: 'e.g. 5 Years'),
                     ),
                   ]),
                   const SizedBox(height: 10),
@@ -351,7 +356,7 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
                         Validators.nonNegativeNumber(v, field: 'Selling price'),
                   ),
                   const SizedBox(height: 14),
-                  const Text('Images',
+                  const Text('Image',
                       style: TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 8),
@@ -392,64 +397,62 @@ class _ProductEditorState extends ConsumerState<_ProductEditor> {
   }
 
   Widget _imageGallery() {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        for (final img in _existingImages)
-          _imageThumb(
-            child: StoredImage(
-                path: img.path,
-                width: 76,
-                height: 76,
-                borderRadius: BorderRadius.circular(8)),
-            onRemove: () => setState(() {
-              _existingImages.remove(img);
-              _removedImageIds.add(img.id);
-            }),
-            onEdit: () => _editTransform(img),
+    if (_existingImages.isNotEmpty) {
+      final img = _existingImages.first;
+      return _imageThumb(
+        child: StoredImage(
+            path: img.path,
+            width: 76,
+            height: 76,
+            borderRadius: BorderRadius.circular(8)),
+        onRemove: () => setState(() {
+          _existingImages.remove(img);
+          _removedImageIds.add(img.id);
+        }),
+        onEdit: () => _editTransform(img),
+      );
+    }
+    if (_newImagePaths.isNotEmpty) {
+      final path = _newImagePaths.first;
+      return _imageThumb(
+        child: StoredImage(
+            path: path,
+            width: 76,
+            height: 76,
+            borderRadius: BorderRadius.circular(8)),
+        onRemove: () => setState(() {
+          _newImagePaths.remove(path);
+          _newImageTransforms.remove(path);
+        }),
+        onEdit: () => _editNewTransform(path),
+      );
+    }
+    return InkWell(
+      onTap: _pickImage,
+      borderRadius: BorderRadius.circular(8),
+      child: Builder(builder: (context) {
+        final colors = AppColors.of(context);
+        return Container(
+          width: 76,
+          height: 76,
+          decoration: BoxDecoration(
+            border: Border.all(color: colors.border),
+            borderRadius: BorderRadius.circular(8),
+            color: colors.surface,
           ),
-        for (final path in _newImagePaths)
-          _imageThumb(
-            child: StoredImage(
-                path: path,
-                width: 76,
-                height: 76,
-                borderRadius: BorderRadius.circular(8)),
-            onRemove: () => setState(() {
-              _newImagePaths.remove(path);
-              _newImageTransforms.remove(path);
-            }),
-            onEdit: () => _editNewTransform(path),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_photo_alternate_outlined,
+                  size: 20, color: colors.textSecondary),
+              const SizedBox(height: 3),
+              Text('Add',
+                  style: TextStyle(
+                      fontSize: 11, color: colors.textSecondary)),
+            ],
           ),
-        InkWell(
-          onTap: _pickImages,
-          borderRadius: BorderRadius.circular(8),
-          child: Builder(builder: (context) {
-            final colors = AppColors.of(context);
-            return Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                border: Border.all(color: colors.border),
-                borderRadius: BorderRadius.circular(8),
-                color: colors.surface,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_photo_alternate_outlined,
-                      size: 20, color: colors.textSecondary),
-                  const SizedBox(height: 3),
-                  Text('Add',
-                      style: TextStyle(
-                          fontSize: 11, color: colors.textSecondary)),
-                ],
-              ),
-            );
-          }),
-        ),
-      ],
+        );
+      }),
     );
   }
 

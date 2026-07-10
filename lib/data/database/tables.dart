@@ -11,7 +11,7 @@ class Categories extends Table {
 /// Furniture catalog items.
 class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get productCode => text().withLength(min: 1, max: 100).unique()();
+  TextColumn get productCode => text().withLength(min: 1, max: 100)();
   TextColumn get name => text().withLength(min: 1, max: 200)();
   IntColumn get categoryId =>
       integer().references(Categories, #id, onDelete: KeyAction.restrict)();

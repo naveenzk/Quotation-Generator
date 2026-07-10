@@ -232,7 +232,8 @@ class ExcelExportService {
 
           // Main figures row; the photo anchors here over column B.
           put(r, _cSno, sno, regular);
-          put(r, _cDesc, item.itemCode, bold);
+          put(r, _cDesc, item.itemName.isEmpty ? item.itemCode : item.itemName,
+              bold);
           if (!item.isOptional) put(r, _cQty, item.quantity, regular);
           put(r, _cPrice, item.unitPrice, num_);
           put(r, _cTotal, item.isOptional ? item.unitPrice : lineTotal, num_);

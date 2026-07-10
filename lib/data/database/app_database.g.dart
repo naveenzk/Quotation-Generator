@@ -339,7 +339,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     ),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override

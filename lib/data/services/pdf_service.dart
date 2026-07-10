@@ -356,7 +356,9 @@ class PdfService {
     final descChildren = <pw.Widget>[
       if (item.category.isNotEmpty)
         spaced(pw.Text(item.category, style: _bold)),
-      spaced(pw.Text(item.itemCode, style: _bold)),
+      spaced(pw.Text(
+          item.itemName.isEmpty ? item.itemCode : item.itemName,
+          style: _bold)),
       for (var i = 0; i < allLines.length; i++) ...[
         if (i == warrantyIdx && i > 0) pw.SizedBox(height: _lineHeight),
         spaced(_descLine(allLines[i])),

@@ -134,12 +134,6 @@ class ProductRepository {
   }) =>
       guard(() async {
         return _db.transaction(() async {
-          // Checked inside the transaction so two concurrent creates can't
-          // both pass the check before either one inserts.
-          if (await codeExists(data.productCode.value)) {
-            throw Exception(
-                'Product code "${data.productCode.value}" already exists');
-          }
           final product = await _db.into(_db.products).insertReturning(data);
           await _addImages(product.id, imageSourcePaths, 0,
               transforms: imageTransforms);
@@ -161,13 +155,6 @@ class ProductRepository {
         // and the DB rows get rolled back while the file is already gone.
         final pathsToDelete = <String>[];
         await _db.transaction(() async {
-          // Checked inside the transaction so a concurrent update can't
-          // slip the same code past this check before either one commits.
-          if (data.productCode.present &&
-              await codeExists(data.productCode.value, excludeId: id)) {
-            throw Exception(
-                'Product code "${data.productCode.value}" already exists');
-          }
           await (_db.update(_db.products)..where((p) => p.id.equals(id)))
               .write(data.copyWith(modifiedAt: Value(DateTime.now())));
           for (final imgId in removedImageIds) {
